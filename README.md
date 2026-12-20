@@ -1,0 +1,104 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/logo/heimdall-horizontal.svg">
+  <img src="assets/logo/heimdall-horizontal-black.svg" alt="Heimdall" width="420">
+</picture>
+
+# Heimdall — автономний акустичний моніторинг
+
+**Почув звук → розпізнав → передав → показав на карті.**
+
+Heimdall допомагає дізнатися, **який звук почув датчик і де стоїть цей датчик**. Маленький мікрофон слухає довкілля. Якщо модель упізнає, наприклад, звук дрона, двигуна або голос, датчик передає коротке повідомлення, а комп’ютер підсвічує датчик на карті. Модель працює на самому датчику без інтернету, і запис звуку радіоканалом не передається. Позначка на карті показує місце датчика; джерело звуку система не локалізує.
+
+[Як це працює](#як-це-працює) · [Репозиторії](#репозиторії) · [Зібрати і запустити](#зібрати-і-запустити) · [Технічна архітектура](docs/ARCHITECTURE.md)
+
+## Як це працює
+
+![Чотири кроки Heimdall: мікрофон слухає, YAMNet перевіряє два вікна, LoRa надсилає подію, шлюз передає її через Wi-Fi на карту.](assets/diagrams/how-it-works.svg)
+
+Орієнтир **2–4 км** стосується радіолінії між датчиком і шлюзом. Дальність залежить від місцевості та перешкод; максимальну дальність у [звіті випробувань](https://github.com/Sokolovskiy/heimdall-lora-hub/blob/main/reports/stage-1-long-range.md) не вимірювали.
+
+<details>
+<summary>Розгорнути блок-схему Mermaid: як подія потрапляє на карту</summary>
+
+```mermaid
+flowchart TD
+    A["1 · Мікрофон INMP441 чує звук"] -->|I2S| B{"2 · Сенсор ESP32-S3: середнє за двома вікнами перевищило 65 %?"}
+    B -->|Ні| A
+    B -->|Так, для класу поза фоном| C["3 · Сенсор надсилає подію LoRa"]
+    C -->|868,125 МГц| D["4 · Шлюз ESP32-C3"]
+    D -.->|ACK| C
+    D -->|Wi-Fi: HTTP і JSON| E["HeimdallRadar: сервер на ПК"]
+    E -->|WebSocket| F["Карта: підсвічує датчик"]
+    classDef mic fill:#a7f3d0,color:#10243a,stroke:#167365
+    classDef ai fill:#ddd6fe,color:#10243a,stroke:#6250a0
+    classDef radio fill:#fed7aa,color:#10243a,stroke:#9a5417
+    classDef radar fill:#bae6fd,color:#10243a,stroke:#206585
+    class A mic
+    class B ai
+    class C radio
+    class D,E,F radar
+```
+
+</details>
+
+[Відкрити блок-схему в Mermaid Live для масштабування][mermaid-live].
+
+## Репозиторії
+
+| Частина системи | Що робить | З чого почати |
+| --- | --- | --- |
+| 🎓 [**HeimdallStudio**](https://github.com/Sokolovskiy/heimdall-edge-studio) | Навчає модель на ПК і готує її для датчика. | [Збірка Studio для Windows](https://github.com/Sokolovskiy/heimdall-edge-studio/blob/main/scripts/build_exe.ps1) створює `YamnetEdgeStudio.exe`. |
+| 📡 [**HeimdallSensorFirmware**](https://github.com/Sokolovskiy/heimdall-sensor-s3) | Прошивка ESP32-S3: слухає, розпізнає та передає події LoRa. | [Розпіновка, збірка і прошивка сенсора](https://github.com/Sokolovskiy/heimdall-sensor-s3#readme). |
+| 🗺️ [**HeimdallHub**](https://github.com/Sokolovskiy/heimdall-lora-hub) | Прошивка шлюзу ESP32-C3 та настільна карта `HeimdallRadar.exe`. | [Збірка шлюзу, запуск радара і Wi-Fi](https://github.com/Sokolovskiy/heimdall-lora-hub#readme). |
+
+## Зібрати і запустити
+
+Потрібні ПК з Windows, ESP32-S3 N16R8, ESP32-C3 SuperMini, INMP441, два модулі Ebyte E22-900M22S, дві антени 868 МГц, а також USB-кабелі для прошивання плат. Для збірки прошивок відкрийте PowerShell із середовищем ESP-IDF 5.5.x. Сусідні репозиторії містять інструкції зі встановлення залежностей для настільних програм.
+
+### 1. Навчіть модель
+
+Відкрийте HeimdallStudio (у поточній збірці це `YamnetEdgeStudio.exe`). Додайте приклади для потрібних класів і для фону (`background`). Навчіть модель, перевірте її на інших записах і натисніть **«Експортувати для MCU»**. Збережіть папку `export_edge` для сенсора і `labels.json` із каталогу моделі для радара. Для першої перевірки зв’язку можна використати модель, яка вже є в репозиторії прошивки.
+
+### 2. Спаяйте та прошийте сенсор і шлюз
+
+Знеструмте плати перед паянням. Використайте спільну землю та живлення 3,3 В для модулів. **Не вмикайте без антени:** шлюз теж передає радіосигнал, коли надсилає ACK. Схеми показують відповідність контактів за назвами; розташування контактів звірте з маркуванням своєї плати.
+
+![Схема паяння сенсора: ESP32-S3, мікрофон INMP441 на I2S і E22-900M22S на SPI з антеною.](assets/diagrams/wiring-sensor.svg)
+
+![Схема паяння шлюзу: ESP32-C3 SuperMini, E22-900M22S та антена 868 МГц.](assets/diagrams/wiring-gateway.svg)
+
+**Сенсор.** У корені `HeimdallSensorFirmware` синхронізуйте власну модель, якщо експортували її в кроці 1. Зберіть прошивку та запишіть її разом з унікальним ID датчика:
+
+```powershell
+.\scripts\sync_model.ps1 -Source 'C:\Projects\HeimdallStudio\export_edge' # лише для власної моделі
+idf.py set-target esp32s3
+idf.py build
+.\scripts\flash_node.ps1 -Port COM42 -Id 42
+```
+
+**Шлюз.** У підпапці `firmware_c3` з репозиторію `HeimdallHub` виконайте:
+
+```powershell
+idf.py set-target esp32c3
+idf.py -p COM43 build flash monitor
+```
+
+`COM42`, `COM43` та шлях до `export_edge` — приклади. Для кожного наступного сенсора виберіть інший ID від 1 до 65535.
+
+### 3. Налаштуйте Wi-Fi з телефона
+
+1. Підключіть телефон до мережі шлюзу **`Heimdall-Gateway-Setup`** і відкрийте [локальну сторінку `192.168.4.1`](http://192.168.4.1/).
+2. Введіть назву (SSID) і пароль мережі, у якій працюватимуть шлюз та ПК. На ПК дізнайтеся його локальну IPv4-адресу (`ipconfig`) і введіть у формі URL `http://IP-АДРЕСА-ПК:8000/api/events`. Якщо в радарі задано `API_KEY`, введіть той самий ключ у формі шлюзу.
+3. Збережіть налаштування. Якщо треба відкрити портал повторно, затисніть BOOT під час запуску застосунку на шлюзі.
+
+### 4. Відкрийте HeimdallRadar.exe
+
+Зберіть програму за [інструкцією HeimdallHub](https://github.com/Sokolovskiy/heimdall-lora-hub#readme) і запустіть `dist\HeimdallRadar\HeimdallRadar.exe`. За запитом брандмауера Windows дозвольте вхідні підключення в приватній мережі, яку використовує шлюз.
+
+У налаштуваннях класів імпортуйте `labels.json` саме тієї моделі, яку записали в сенсор. Для вбудованої моделі звірте відповідність вручну: `1 = conversation` (розмова), `2 = drone` (дрон), `3 = engine` (двигун). Початковий каталог радара має інший порядок для дрона та розмови.
+
+Перезапустіть датчик і дочекайтеся службового повідомлення `HEARTBEAT` у журналі. Виберіть датчик, задайте його координати, а тоді відтворіть поруч знайомий моделі звук. Подія `DETECTED` має з’явитися в журналі й підсвітити датчик на карті.
+
+[Технічна архітектура](docs/ARCHITECTURE.md) · [Кольорова схема 20-байтного пакета](assets/diagrams/packet-structure.svg)
+
+[mermaid-live]: https://mermaid.live/view#pako:eJx1k1FL21AYhv_Kx5HdJaNN2tTlwlHbim7TiRV20XhxzDmZwdSMmDJGI7Q6JrtxFxu9EMfYrnYZSsXS2gr7Bd_3j0aSrnSKN-Hk5Tzv-37ncNrM9oVkJnM8_719wIMQdqvWEQBAuWGxPPy5AbyiHo6og1P6iFOcwMbW5nahkAc6pzP6BniDfTrDkcX2QFVXog2tHsFq22JaSv_Ea5xQF6fUgVp9W9fUum4CdfGaOniNA5xkHjHgAPs4xdtk2U8ycYIx3uIQ8G62u49D-oxDHOMUjCI8eW6xk6zuapqN36kXQfk_6RfGOFIS9zF9ARzhGGPq0lniOk2Ds7mS6AgqDYvpD4qnTQbUTaPjpHDCDqhHF_DK3-EW28syK2nmsrGs5LUi4BV-pU8RVBsWK6Smv3FMF3gzO4mKPgeroD5VV6Jy5WUElbmkrkRvXHXNNWF9d3cbqAcv6q-3Iqg1LLYu3abgnrfDBQ_mJ9pPvmlfwB94OfevZWZyv-7bhzKMYK1hMbzEmDp0irEJeEe9dMQ-9f7d7ABjOqVzHKa3mxnZHj8-rkoHmq4Njut55hIvObrIKbbv-YG5lM9pBZ0rx2HgH0pzKW-UdKN4j-XuDBVCGI58BDW0Yo7n7qEBF64_ox0pSpw_Qj_jxUK-9JDmwYze59JwxCO0ljOKy4u1oZxMvCisAncX_ytZt0WpqtSUtSyUKawpgyZ3BTPbLDyQzeTdCenwlheyE4XxVujXPxzZzAyDllRY653goay6_G3Am5l48hdL34it

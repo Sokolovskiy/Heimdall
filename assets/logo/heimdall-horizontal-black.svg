@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1165" height="320" viewBox="0 0 1165 320" role="img">
+<title>Heimdall horizontal logo</title><desc>Heimdall icon and wordmark on black.</desc>
+<rect width="1165" height="320" fill="#000000"/><g transform="translate(-3 6) scale(.259)"><g fill="#FFFFFF">
+  <path d="M345 196 L441 321 Q453 335 453 347 V473 C492 400 551 359 613 353 V602 C538 547 457 535 413 587 V553 L363 481 Q345 458 345 433 Z"/>
+  <path d="M345 196 L441 321 Q453 335 453 347 V473 C492 400 551 359 613 353 V602 C538 547 457 535 413 587 V553 L363 481 Q345 458 345 433 Z" transform="translate(1254 0) scale(-1 1)"/>
+  <path d="M413 615 C464 563 552 578 627 653 C702 578 790 563 841 615 V854 L703 989 V835 L801 746 V640 C720 661 674 685 641 711 V852 H613 V711 C580 685 534 661 453 640 V746 L551 835 V989 L413 854 Z"/>
+  <path d="M484 720 L494 710 Q532 742 568 719 L579 732 Q532 767 484 720 Z"/>
+  <path d="M484 720 L494 710 Q532 742 568 719 L579 732 Q532 767 484 720 Z" transform="translate(1254 0) scale(-1 1)"/>
+</g>
+<g fill="#F89321">
+  <polygon points="180,568 247,508 247,805 180,858"/><polygon points="265,617 319,571 319,755 265,795"/><polygon points="337,674 385,634 385,741 337,779"/>
+  <g transform="translate(1254 0) scale(-1 1)">
+    <polygon points="180,568 247,508 247,805 180,858"/><polygon points="265,617 319,571 319,755 265,795"/><polygon points="337,674 385,634 385,741 337,779"/>
+  </g>
+</g></g>
+<g fill="#FFFFFF" transform="translate(315 212.850) scale(0.151 -0.151)"><path d="M66 0V700H198V411H458V700H590V0H458V291H198V0Z" transform="translate(0 0)"/><path d="M66 0V700H516V580H198V413H488V293H198V120H522V0Z" transform="translate(731 0)"/><path d="M66 0V700H198V0Z" transform="translate(1360 0)"/><path d="M66 0V700H311L432 90H450L571 700H816V0H688V603H670L550 0H332L212 603H194V0Z" transform="translate(1699 0)"/><path d="M46 0V116H138V584H46V700H334Q475 700 548.5 628.5Q622 557 622 416V284Q622 143 548.5 71.5Q475 0 334 0ZM270 120H336Q416 120 453.0 162.0Q490 204 490 280V420Q490 497 453.0 538.5Q416 580 336 580H270Z" transform="translate(2656 0)"/><path d="M18 0 202 700H432L616 0H480L442 154H192L154 0ZM223 276H411L326 617H308Z" transform="translate(3397 0)"/><path d="M66 0V700H198V120H518V0Z" transform="translate(4106 0)"/><path d="M66 0V700H198V120H518V0Z" transform="translate(4723 0)"/></g>
+</svg>

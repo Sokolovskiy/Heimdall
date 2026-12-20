@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="518" viewBox="0 0 1080 518" role="img" aria-labelledby="title desc" xml:lang="uk">
+  <title id="title">Від звуку до карти Heimdall</title>
+  <desc id="desc">Панорама показує джерела звуку біля датчика ESP32-S3, радіодугу LoRa через лісосмугу до шлюзу та карту HeimdallRadar на ноутбуці. Радіолінія 2–4 км наведена як орієнтир.</desc>
+  <style>
+    text {font-family:system-ui,"Segoe UI",sans-serif; fill:#142c3c; font-size:20px; font-weight:550}
+    .title {font-size:40px; font-weight:760; letter-spacing:-.7px}
+    .section {font-size:22px; font-weight:750}
+    .small {font-size:16px; fill:#40596a}
+    .mono {font-family:ui-monospace,Consolas,monospace; font-size:16px; font-weight:700}
+    .onboard {font-family:ui-monospace,Consolas,monospace; font-size:15px; font-weight:700; fill:#fff}
+    .tiny {font-size:13px}
+    .teal {fill:#066d70}
+    .red {fill:#a42134}
+    .muted {fill:#40596a}
+    @media (prefers-reduced-motion: no-preference) {
+      .radar-pulse {animation: radar-pulse 2.6s ease-in-out infinite}
+    }
+    @keyframes radar-pulse {
+      0%, 100% {opacity:.9}
+      50% {opacity:.3}
+    }
+  </style>
+<defs><pattern id="soil" width="18" height="14" patternUnits="userSpaceOnUse"><path d="M2 10l4-2m7-6 3-2" stroke="#cfbd9d" stroke-width="1"/></pattern><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M1 1l5 3-5 3" fill="none" stroke="#066d70" stroke-width="1.4"/></marker></defs>
+<rect x="0" y="0" width="1080" height="518" rx="18" fill="#f8fafc"/>
+<text x="36" y="53" class="title" text-anchor="start">Від звуку до карти</text>
+<text x="37" y="85" class="section muted" text-anchor="start">Ділянка й лісосмуга</text>
+<text x="1042" y="85" class="section muted" text-anchor="end">Пункт спостереження</text>
+<path d="M0 303Q141 217 243 263T427 282Q527 192 624 266t183 38q152-46 273 16v128H0Z" fill="#e6f0f2"/>
+<path d="M0 334Q178 251 268 310q88 56 214-35 86-44 173 22t161 39q129-49 264 24v82H0Z" fill="#d5e5e4"/>
+<path d="M0 357C73 346 106 266 201 273c98 7 160 76 258 55 91-20 116 37 210 39 104 1 127 34 215 27 71-6 123-9 196 17v107H0Z" fill="#dce9d4"/>
+<path d="M0 445c113-30 214-26 333 5 115 28 190 17 289 14 141-5 220-38 458 4v50H0Z" fill="#e9dbc1"/>
+<path d="M0 453c148-43 253-3 359 14 150 24 289-9 425-17 117-10 211 5 296 24v44H0Z" fill="url(#soil)"/>
+<path d="M0 398q73-25 166-11 42 6 92 14" fill="none" stroke="#b1a697" stroke-width="18"/>
+<path d="M0 398q73-25 166-11 42 6 92 14" fill="none" stroke="#fff6da" stroke-width="2" stroke-dasharray="9 9"/>
+<g transform="translate(32 343) scale(0.62)"><path d="M-3 0h6v-31h-6Z" fill="#735e4b"/><path d="M0-74l22 40h-9l17 21h-60l17-21h-9Z" fill="#759d83"/></g><g transform="translate(63 329) scale(0.72)"><path d="M-3 0h6v-31h-6Z" fill="#735e4b"/><path d="M0-74l22 40h-9l17 21h-60l17-21h-9Z" fill="#578875"/></g><g transform="translate(111 302) scale(0.81)"><path d="M-3 0h6v-31h-6Z" fill="#735e4b"/><path d="M0-74l22 40h-9l17 21h-60l17-21h-9Z" fill="#578875"/></g><g transform="translate(152 285) scale(0.77)"><path d="M-3 0h6v-31h-6Z" fill="#735e4b"/><path d="M0-74l22 40h-9l17 21h-60l17-21h-9Z" fill="#759d83"/></g><g transform="translate(323 325) scale(0.78)"><path d="M-3 0h6v-31h-6Z" fill="#735e4b"/><path d="M0-74l22 40h-9l17 21h-60l17-21h-9Z" fill="#578875"/></g><g transform="translate(355 338) scale(0.56)"><path d="M-3 0h6v-31h-6Z" fill="#735e4b"/><path d="M0-74l22 40h-9l17 21h-60l17-21h-9Z" fill="#578875"/></g><g transform="translate(389 334) scale(0.67)"><path d="M-3 0h6v-31h-6Z" fill="#735e4b"/><path d="M0-74l22 40h-9l17 21h-60l17-21h-9Z" fill="#759d83"/></g><g transform="translate(431 331) scale(0.84)"><path d="M-3 0h6v-31h-6Z" fill="#735e4b"/><path d="M0-74l22 40h-9l17 21h-60l17-21h-9Z" fill="#578875"/></g><g transform="translate(472 326) scale(0.61)"><path d="M-3 0h6v-31h-6Z" fill="#735e4b"/><path d="M0-74l22 40h-9l17 21h-60l17-21h-9Z" fill="#578875"/></g><g transform="translate(513 319) scale(0.79)"><path d="M-3 0h6v-31h-6Z" fill="#735e4b"/><path d="M0-74l22 40h-9l17 21h-60l17-21h-9Z" fill="#759d83"/></g><g transform="translate(553 324) scale(0.62)"><path d="M-3 0h6v-31h-6Z" fill="#735e4b"/><path d="M0-74l22 40h-9l17 21h-60l17-21h-9Z" fill="#578875"/></g><g transform="translate(589 338) scale(0.74)"><path d="M-3 0h6v-31h-6Z" fill="#735e4b"/><path d="M0-74l22 40h-9l17 21h-60l17-21h-9Z" fill="#578875"/></g><g transform="translate(627 355) scale(0.71)"><path d="M-3 0h6v-31h-6Z" fill="#735e4b"/><path d="M0-74l22 40h-9l17 21h-60l17-21h-9Z" fill="#759d83"/></g><g transform="translate(666 363) scale(0.53)"><path d="M-3 0h6v-31h-6Z" fill="#735e4b"/><path d="M0-74l22 40h-9l17 21h-60l17-21h-9Z" fill="#578875"/></g>
+<g transform="translate(96 377)"><path d="M-39 4v-16h29l10-15h25l16 15h13l9 8v11h-102Z" fill="#385b64"/><path d="M1-23h22l12 11H-6Z" fill="#b6dadc"/><circle cx="-23" cy="8" r="9" fill="#20333a"/><circle cx="45" cy="8" r="9" fill="#20333a"/><circle cx="-23" cy="8" r="3" fill="#98aaac"/><circle cx="45" cy="8" r="3" fill="#98aaac"/></g>
+<g transform="translate(202 253)"><path d="M-7 95l2-93 10-5 4 98Z" fill="#655746"/><path d="M5 14l17 1v39l-17 4Z" fill="#76919c"/><rect x="21" y="7" width="30" height="45" rx="6" fill="#f5f5eb" stroke="#274b57" stroke-width="2"/><path d="M44 7v-46" stroke="#243f47" stroke-width="4" stroke-linecap="round"/><circle cx="27" cy="30" r="3" fill="#066d70"/><path d="M33 40h12m-12 4h12" stroke="#607b77" stroke-width="1.5"/></g>
+<g transform="translate(93 150) scale(0.72)"><path d="M-30-12h60M-20-12l13 13m27-13L7 1m-38-19v9m62-9v9m-43 3h24l-3 11H-9Z M-46-19h30m32 0h30" fill="#234853" stroke="#234853" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-5" y="6" width="10" height="6" rx="2" fill="#234853"/></g>
+<path d="M78 177q19 16 43 10m-52 2q26 25 59 16m-68-3q34 33 75 22M123 340q11-7 23-5m-29-7q15-10 34-7m-39-6q19-14 43-10" fill="none" stroke="#236c71" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M135 212Q190 226 225 280m-68 38q40-30 68-38" fill="none" stroke="#236c71" stroke-width="1.5" stroke-dasharray="4 6"/>
+<path d="M246 214C391 53 617 51 830 178" fill="none" stroke="#f8fafc" stroke-width="8"/>
+<path d="M246 214C391 53 617 51 830 178" fill="none" stroke="#066d70" stroke-width="3.5" marker-end="url(#arrow)"/>
+<text x="538" y="140" class="section teal" text-anchor="middle">868 МГц LoRa · SF11 · 22 dBm</text>
+<g transform="translate(538 167)"><rect x="-15" y="-10" width="30" height="20" rx="3" fill="#f8fafc" stroke="#066d70" stroke-width="2.2"/><path d="M-14-9 0 2l14-11m-28 17 9-9m19 9L5-1" fill="none" stroke="#066d70" stroke-width="1.5"/></g>
+<text x="538" y="205" class="teal" text-anchor="middle">20 байт • 2–4 км</text>
+<path d="M250 287l28 28 17 7" fill="none" stroke="#365f64" stroke-width="2"/>
+<circle cx="333" cy="326" r="43" fill="#f8fafc" stroke="#365f64" stroke-width="2.5"/>
+<g transform="translate(333 325)"><rect x="-21" y="-19" width="42" height="38" rx="5" fill="#d9ece5" stroke="#066d70" stroke-width="2"/><path d="M-13-25v6m13-6v6m13-6v6m-26 38v6m13-6v6m13-6v6m-40-27h6m-6 13h6m42-13h6m-6 13h6m-41-6h7l5-9 7 17 4-8h7" fill="none" stroke="#066d70" stroke-width="1.8" stroke-linecap="round"/></g>
+<text x="275" y="391" class="section" text-anchor="start">ESP32-S3 · польовий датчик</text>
+<text x="275" y="419" class="" text-anchor="start">Слухає та розпізнає на місці</text>
+<text x="275" y="445" class="teal" text-anchor="start">без інтернету</text>
+<path d="M704 263 860 194l185 65v144H704Z" fill="#f3ece0" stroke="#44606b" stroke-width="2.5"/>
+<path d="M693 266l168-78 193 70-5 15-188-67-161 75Z" fill="#426675" stroke="#304e5c" stroke-width="2"/>
+<path d="M830 203v-45m-13 9h26m-22-7h18" stroke="#304e5c" stroke-width="3" stroke-linecap="round"/>
+<path d="M722 275h306v120H722Z" fill="#fdfaf3" stroke="#c5bba7" stroke-width="1.5"/>
+<path d="M829 207v37l-45 41" fill="none" stroke="#6a7c7d" stroke-width="1.5" stroke-dasharray="4 4"/>
+<g transform="translate(744 290)"><rect x="0" y="0" width="54" height="34" rx="4" fill="#476a80" stroke="#253e52" stroke-width="2"/><path d="M9-8v22m33-9v24 m-7-21h-12v13h12Z" fill="#92b1b9" stroke="#b1c6ca" stroke-width="2"/><circle cx="13" cy="24" r="2.5" fill="#eff6c9"/></g>
+<text x="724" y="356" class="small" text-anchor="start">Шлюз ESP32-C3</text>
+<path d="M808 288q15 11 0 23m8-29q22 17 0 35m9-41q28 23 0 47" fill="none" stroke="#145eaa" stroke-width="2.3" stroke-linecap="round"/>
+<text x="832" y="336" class="small" text-anchor="middle">Wi-Fi</text>
+<g transform="translate(869 275)"><rect x="0" y="0" width="130" height="84" rx="7" fill="#23485b"/><rect x="6" y="6" width="118" height="72" rx="4" fill="#d8e9d6"/><path d="M10 26q24-12 48 6t63-2M14 68q37-22 55-10t48-3" fill="none" stroke="#a6c9ad" stroke-width="5"/><path d="M30 8q20 20 7 35t17 34m12-14q26-29 56-24" fill="none" stroke="#fffaf0" stroke-width="3"/><circle cx="83" cy="38" r="24" class="radar-pulse" fill="#bd2940" fill-opacity=".09" stroke="#b62e42" stroke-opacity=".45" stroke-width="1.4"/><circle cx="83" cy="38" r="17" fill="none" stroke="#b62e42" stroke-width="1.6"/><g transform="translate(83 38) scale(0.24)"><path d="M-30-12h60M-20-12l13 13m27-13L7 1m-38-19v9m62-9v9m-43 3h24l-3 11H-9Z M-46-19h30m32 0h30" fill="#a42134" stroke="#a42134" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-5" y="6" width="10" height="6" rx="2" fill="#a42134"/></g><path d="M0 84h130l17 9v4H-16v-4Z" fill="#5c7982" stroke="#304e5c" stroke-width="1.5"/></g>
+<text x="1042" y="437" class="section" text-anchor="end">Миттєво на карті HeimdallRadar</text>
+<path d="M36 479H1044" stroke="#b9c9c8" stroke-width="1.4"/>
+<text x="36" y="503" class="small" text-anchor="start">2–4 км — орієнтир для радіолінії. Позначка на карті показує місце датчика.</text>
+</svg>
