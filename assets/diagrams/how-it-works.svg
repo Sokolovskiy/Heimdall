@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="518" viewBox="0 0 1080 518" role="img" aria-labelledby="title desc" xml:lang="uk">
-  <title id="title">Від звуку до карти Heimdall</title>
-  <desc id="desc">Панорама показує джерела звуку біля датчика ESP32-S3, радіодугу LoRa через лісосмугу до шлюзу та карту HeimdallRadar на ноутбуці. Радіолінія 2–4 км наведена як орієнтир.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="474" viewBox="0 44 1080 474" role="img" aria-labelledby="title desc" xml:lang="uk">
+  <title id="title">Панорама зв’язку Heimdall</title>
+  <desc id="desc">Польовий датчик ESP32-S3 передає події LoRa до шлюзу ESP32-C3. Суцільна лінія від шлюзу до ПК з HeimdallRadar показує чинне підключення локальною мережею. Пунктир показує запланований маршрут через термінал Starlink та інтернет.</desc>
   <style>
     text {font-family:system-ui,"Segoe UI",sans-serif; fill:#142c3c; font-size:20px; font-weight:550}
     .title {font-size:40px; font-weight:760; letter-spacing:-.7px}
@@ -20,11 +20,14 @@
       50% {opacity:.3}
     }
   </style>
-<defs><pattern id="soil" width="18" height="14" patternUnits="userSpaceOnUse"><path d="M2 10l4-2m7-6 3-2" stroke="#cfbd9d" stroke-width="1"/></pattern><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M1 1l5 3-5 3" fill="none" stroke="#066d70" stroke-width="1.4"/></marker></defs>
-<rect x="0" y="0" width="1080" height="518" rx="18" fill="#f8fafc"/>
-<text x="36" y="53" class="title" text-anchor="start">Від звуку до карти</text>
+<defs>
+  <pattern id="soil" width="18" height="14" patternUnits="userSpaceOnUse"><path d="M2 10l4-2m7-6 3-2" stroke="#cfbd9d" stroke-width="1"/></pattern>
+  <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M1 1l5 3-5 3" fill="none" stroke="#066d70" stroke-width="1.4"/></marker>
+  <marker id="future-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M1 1l5 3-5 3" fill="none" stroke="#145eaa" stroke-width="1.4"/></marker>
+  <marker id="local-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M1 1l5 3-5 3" fill="none" stroke="#145eaa" stroke-width="1.4"/></marker>
+</defs>
+<rect x="0" y="44" width="1080" height="474" rx="18" fill="#f8fafc"/>
 <text x="37" y="85" class="section muted" text-anchor="start">Ділянка й лісосмуга</text>
-<text x="1042" y="85" class="section muted" text-anchor="end">Пункт спостереження</text>
 <path d="M0 303Q141 217 243 263T427 282Q527 192 624 266t183 38q152-46 273 16v128H0Z" fill="#e6f0f2"/>
 <path d="M0 334Q178 251 268 310q88 56 214-35 86-44 173 22t161 39q129-49 264 24v82H0Z" fill="#d5e5e4"/>
 <path d="M0 357C73 346 106 266 201 273c98 7 160 76 258 55 91-20 116 37 210 39 104 1 127 34 215 27 71-6 123-9 196 17v107H0Z" fill="#dce9d4"/>
@@ -38,28 +41,51 @@
 <g transform="translate(93 150) scale(0.72)"><path d="M-30-12h60M-20-12l13 13m27-13L7 1m-38-19v9m62-9v9m-43 3h24l-3 11H-9Z M-46-19h30m32 0h30" fill="#234853" stroke="#234853" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-5" y="6" width="10" height="6" rx="2" fill="#234853"/></g>
 <path d="M78 177q19 16 43 10m-52 2q26 25 59 16m-68-3q34 33 75 22M123 340q11-7 23-5m-29-7q15-10 34-7m-39-6q19-14 43-10" fill="none" stroke="#236c71" stroke-width="2.4" stroke-linecap="round"/>
 <path d="M135 212Q190 226 225 280m-68 38q40-30 68-38" fill="none" stroke="#236c71" stroke-width="1.5" stroke-dasharray="4 6"/>
-<path d="M246 214C391 53 617 51 830 178" fill="none" stroke="#f8fafc" stroke-width="8"/>
-<path d="M246 214C391 53 617 51 830 178" fill="none" stroke="#066d70" stroke-width="3.5" marker-end="url(#arrow)"/>
-<text x="538" y="140" class="section teal" text-anchor="middle">868 МГц LoRa · SF11 · 22 dBm</text>
-<g transform="translate(538 167)"><rect x="-15" y="-10" width="30" height="20" rx="3" fill="#f8fafc" stroke="#066d70" stroke-width="2.2"/><path d="M-14-9 0 2l14-11m-28 17 9-9m19 9L5-1" fill="none" stroke="#066d70" stroke-width="1.5"/></g>
-<text x="538" y="205" class="teal" text-anchor="middle">20 байт • 2–4 км</text>
+<path d="M246 214C353 61 543 72 654 219" fill="none" stroke="#f8fafc" stroke-width="8"/>
+<path d="M246 214C353 61 543 72 654 219" fill="none" stroke="#066d70" stroke-width="3.5" marker-end="url(#arrow)"/>
+<text x="446" y="168" class="teal" style="font-size:19px;font-weight:750" text-anchor="middle">868 МГц LoRa · SF11 · 22 dBm</text>
+<g transform="translate(446 194)"><rect x="-15" y="-10" width="30" height="20" rx="3" fill="#f8fafc" stroke="#066d70" stroke-width="2.2"/><path d="M-14-9 0 2l14-11m-28 17 9-9m19 9L5-1" fill="none" stroke="#066d70" stroke-width="1.5"/></g>
+<text x="446" y="229" class="teal" text-anchor="middle">20 байт • 2–4 км</text>
 <path d="M250 287l28 28 17 7" fill="none" stroke="#365f64" stroke-width="2"/>
 <circle cx="333" cy="326" r="43" fill="#f8fafc" stroke="#365f64" stroke-width="2.5"/>
 <g transform="translate(333 325)"><rect x="-21" y="-19" width="42" height="38" rx="5" fill="#d9ece5" stroke="#066d70" stroke-width="2"/><path d="M-13-25v6m13-6v6m13-6v6m-26 38v6m13-6v6m13-6v6m-40-27h6m-6 13h6m42-13h6m-6 13h6m-41-6h7l5-9 7 17 4-8h7" fill="none" stroke="#066d70" stroke-width="1.8" stroke-linecap="round"/></g>
 <text x="275" y="391" class="section" text-anchor="start">ESP32-S3 · польовий датчик</text>
 <text x="275" y="419" class="" text-anchor="start">Слухає та розпізнає на місці</text>
 <text x="275" y="445" class="teal" text-anchor="start">без інтернету</text>
-<path d="M704 263 860 194l185 65v144H704Z" fill="#f3ece0" stroke="#44606b" stroke-width="2.5"/>
-<path d="M693 266l168-78 193 70-5 15-188-67-161 75Z" fill="#426675" stroke="#304e5c" stroke-width="2"/>
-<path d="M830 203v-45m-13 9h26m-22-7h18" stroke="#304e5c" stroke-width="3" stroke-linecap="round"/>
-<path d="M722 275h306v120H722Z" fill="#fdfaf3" stroke="#c5bba7" stroke-width="1.5"/>
-<path d="M829 207v37l-45 41" fill="none" stroke="#6a7c7d" stroke-width="1.5" stroke-dasharray="4 4"/>
-<g transform="translate(744 290)"><rect x="0" y="0" width="54" height="34" rx="4" fill="#476a80" stroke="#253e52" stroke-width="2"/><path d="M9-8v22m33-9v24 m-7-21h-12v13h12Z" fill="#92b1b9" stroke="#b1c6ca" stroke-width="2"/><circle cx="13" cy="24" r="2.5" fill="#eff6c9"/></g>
-<text x="724" y="356" class="small" text-anchor="start">Шлюз ESP32-C3</text>
-<path d="M808 288q15 11 0 23m8-29q22 17 0 35m9-41q28 23 0 47" fill="none" stroke="#145eaa" stroke-width="2.3" stroke-linecap="round"/>
-<text x="832" y="336" class="small" text-anchor="middle">Wi-Fi</text>
-<g transform="translate(869 275)"><rect x="0" y="0" width="130" height="84" rx="7" fill="#23485b"/><rect x="6" y="6" width="118" height="72" rx="4" fill="#d8e9d6"/><path d="M10 26q24-12 48 6t63-2M14 68q37-22 55-10t48-3" fill="none" stroke="#a6c9ad" stroke-width="5"/><path d="M30 8q20 20 7 35t17 34m12-14q26-29 56-24" fill="none" stroke="#fffaf0" stroke-width="3"/><circle cx="83" cy="38" r="24" class="radar-pulse" fill="#bd2940" fill-opacity=".09" stroke="#b62e42" stroke-opacity=".45" stroke-width="1.4"/><circle cx="83" cy="38" r="17" fill="none" stroke="#b62e42" stroke-width="1.6"/><g transform="translate(83 38) scale(0.24)"><path d="M-30-12h60M-20-12l13 13m27-13L7 1m-38-19v9m62-9v9m-43 3h24l-3 11H-9Z M-46-19h30m32 0h30" fill="#a42134" stroke="#a42134" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-5" y="6" width="10" height="6" rx="2" fill="#a42134"/></g><path d="M0 84h130l17 9v4H-16v-4Z" fill="#5c7982" stroke="#304e5c" stroke-width="1.5"/></g>
-<text x="1042" y="437" class="section" text-anchor="end">Миттєво на карті HeimdallRadar</text>
+<!-- Шлюз приймає LoRa у полі. Пунктир позначає майбутній маршрут. -->
+<path d="M654 289v-78m-13 17h26m-10-9h11" fill="none" stroke="#304e5c" stroke-width="2.8" stroke-linecap="round"/>
+<path d="M622 282l35-15 35 15v53h-70Z" fill="#f3ece0" stroke="#44606b" stroke-width="2"/>
+<g transform="translate(633 292)">
+  <rect width="48" height="27" rx="4" fill="#476a80" stroke="#253e52" stroke-width="2"/>
+  <path d="M8 6v12m27-12v15m-6-13h-11v11h11Z" fill="#92b1b9" stroke="#b1c6ca" stroke-width="1.7"/>
+  <circle cx="9" cy="21" r="2.2" fill="#eff6c9"/>
+</g>
+<text x="655" y="365" class="small" text-anchor="middle">Шлюз ESP32-C3</text>
+<path d="M685 302H774" fill="none" stroke="#145eaa" stroke-width="2.6" stroke-dasharray="5 5" marker-end="url(#future-arrow)"/>
+<text x="728" y="285" class="small" text-anchor="middle">Wi-Fi</text>
+<g transform="translate(787 294)">
+  <path d="M0-5v29m-14 4 14-4 15 4" fill="none" stroke="#395965" stroke-width="3" stroke-linecap="round"/>
+  <path d="M-23-13 15-27l8 9-39 16Z" fill="#f8fafc" stroke="#44606b" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<text x="783" y="341" class="small" text-anchor="middle">Термінал</text>
+<text x="783" y="369" class="section" text-anchor="middle">Starlink</text>
+<path d="M793 264Q818 126 874 139" fill="none" stroke="#145eaa" stroke-width="2.6" stroke-dasharray="6 6"/>
+<path d="M923 139q45 4 27 117" fill="none" stroke="#145eaa" stroke-width="2.6" stroke-dasharray="6 6" marker-end="url(#future-arrow)"/>
+<g transform="translate(899 140) rotate(-18)" fill="#e1edf5" stroke="#345c7c" stroke-width="1.6" stroke-linejoin="round">
+  <rect x="-10" y="-8" width="20" height="16" rx="3"/>
+  <path d="M-28-6h14V6h-14Zm42 0h14V6H14ZM-10 0h-4m24 0h4m-7 8 5 8m-1-7 5 5"/>
+</g>
+<text x="890" y="184" class="section" text-anchor="middle">Інтернет</text>
+<path d="M851 304l95-52 98 51v99H851Z" fill="#f3ece0" stroke="#44606b" stroke-width="2.5"/>
+<path d="M843 305l103-57 106 55-5 10-101-52-98 55Z" fill="#426675" stroke="#304e5c" stroke-width="2"/>
+<path d="M862 311h171v83H862Z" fill="#fdfaf3" stroke="#c5bba7" stroke-width="1.5"/>
+<path d="M681 318h20q26 0 26 28v19q0 24 24 24h88q24 0 38-20l18-24" fill="none" stroke="#f8fafc" stroke-width="6" stroke-linecap="round"/>
+<path d="M681 318h20q26 0 26 28v19q0 24 24 24h88q24 0 38-20l18-24" fill="none" stroke="#145eaa" stroke-width="2.8" stroke-linecap="round" marker-end="url(#local-arrow)"/>
+<g transform="translate(897 319) scale(.76)"><rect x="0" y="0" width="130" height="84" rx="7" fill="#23485b"/><rect x="6" y="6" width="118" height="72" rx="4" fill="#d8e9d6"/><path d="M10 26q24-12 48 6t63-2M14 68q37-22 55-10t48-3" fill="none" stroke="#a6c9ad" stroke-width="5"/><path d="M30 8q20 20 7 35t17 34m12-14q26-29 56-24" fill="none" stroke="#fffaf0" stroke-width="3"/><circle cx="83" cy="38" r="24" class="radar-pulse" fill="#bd2940" fill-opacity=".09" stroke="#b62e42" stroke-opacity=".45" stroke-width="1.4"/><circle cx="83" cy="38" r="17" fill="none" stroke="#b62e42" stroke-width="1.6"/><g transform="translate(83 38) scale(0.24)"><path d="M-30-12h60M-20-12l13 13m27-13L7 1m-38-19v9m62-9v9m-43 3h24l-3 11H-9Z M-46-19h30m32 0h30" fill="#a42134" stroke="#a42134" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-5" y="6" width="10" height="6" rx="2" fill="#a42134"/></g><path d="M0 84h130l17 9v4H-16v-4Z" fill="#5c7982" stroke="#304e5c" stroke-width="1.5"/></g>
+<text x="1042" y="434" class="section" text-anchor="end">HeimdallRadar вдома</text>
 <path d="M36 479H1044" stroke="#b9c9c8" stroke-width="1.4"/>
-<text x="36" y="503" class="small" text-anchor="start">2–4 км — орієнтир для радіолінії. Позначка на карті показує місце датчика.</text>
+<path d="M37 497h35" stroke="#145eaa" stroke-width="2.8" stroke-linecap="round"/>
+<text x="84" y="503" class="small">Працює в локальній мережі</text>
+<path d="M380 497h35" stroke="#145eaa" stroke-width="2.8" stroke-dasharray="5 5" stroke-linecap="round"/>
+<text x="427" y="503" class="small">Заплановано через Starlink та інтернет</text>
 </svg>
