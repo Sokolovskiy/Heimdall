@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1060" height="362" viewBox="0 0 1060 362" role="img" aria-labelledby="title desc" xml:lang="uk">
-  <title id="title">YamnetMesh v2 · 28 байтів</title>
+  <title id="title">HeimdallMesh v2 · 28 байтів</title>
   <desc id="desc">Байтові зсуви від 0 до 27. Маршрут relay_path[5] займає байти 4–13, CRC-16/CCITT-FALSE — байти 26–27 та охоплює байти 0–25.</desc>
   <style>
     text {font-family:system-ui,"Segoe UI",sans-serif; fill:#142c3c}
@@ -7,7 +7,7 @@
     .note {font-size:16px; fill:#40596a}
     .offset, .field {font-family:ui-monospace,Consolas,monospace; text-anchor:middle}
     .offset {font-size:15px; fill:#40596a}
-    .field {font-size:11px; font-weight:700}
+    .field {font-size:9.5px; font-weight:700}
     .header {fill:#d2e9ee; stroke:#247282}
     .identity {fill:#d5eadf; stroke:#337963}
     .route {fill:#d6e5f6; stroke:#396ba6}
@@ -18,7 +18,7 @@
     .checksum {fill:#f6dce1; stroke:#ad4d61}
   </style>
   <rect width="1060" height="362" rx="18" fill="#f8fafc"/>
-  <text x="40" y="52" class="title">YamnetMesh v2 · 28 байтів</text>
+  <text x="40" y="52" class="title">HeimdallMesh v2 · 28 байтів</text>
   <text x="40" y="80" class="note">Байтові зсуви · packed · little-endian</text>
 
   <g>
