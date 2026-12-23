@@ -52,9 +52,9 @@ flowchart TD
     A["1 · Мікрофон INMP441 чує звук"] -->|I2S| B{"2 · Сенсор ESP32-S3: середнє за двома вікнами перевищило 65 %?"}
     B -->|Ні| A
     B -->|Так, для класу поза фоном| C["3 · Сенсор надсилає подію LoRa"]
-    C -->|868,125 МГц| D["4 · Шлюз ESP32-C3"]
+    C -->|"868,125 МГц (канали 1..8)"| D["4 · Шлюз ESP32-C3"]
     C -->|Опційно через LoRa| M["Mesh-ретранслятор M#60;id#62; (до 5 стрибків)"]
-    M -->|868,125 МГц| D
+    M -->|"868,125 МГц (канали 1..8)"| D
     D -.->|ACK| C
     D -->|Wi-Fi: HTTP і JSON| E["HeimdallRadar: сервер на ПК"]
     E -->|WebSocket| F["Карта: підсвічує датчик"]
@@ -108,12 +108,16 @@ flowchart TD
 Звідти запустіть спільний майстер `.\scripts\flash.ps1` і виберіть роль або передайте параметри явно. Майстер збирає і прошиває `sensor` на S3, `relay` на S3 або C3 і `gateway` на C3. Проєкт шлюзу розташовано в `HeimdallFirmware/gateway_c3/`.
 
 ```powershell
-.\scripts\flash.ps1 -Role sensor -Board devkit -Radio m22s -Port COM42 -Id 42 -Heartbeat 60 -NetId 7
-.\scripts\flash.ps1 -Role relay -Board c3 -Radio m22s -Port COM43 -Id 43 -Heartbeat 60 -NetId 7
-.\scripts\flash.ps1 -Role gateway -Port COM44 -Heartbeat 60 -NetId 7
+.\scripts\flash.ps1 -Role sensor -Board devkit -Radio m22s -Port COM42 -Id 42 -Heartbeat 60 -Channel 1 -NetId 7
+.\scripts\flash.ps1 -Role relay -Board c3 -Radio m22s -Port COM43 -Id 43 -Heartbeat 60 -Channel 1 -NetId 7
+.\scripts\flash.ps1 -Role gateway -Port COM44 -Heartbeat 60 -Channel 1 -NetId 7
 ```
 
-Для сенсора або ретранслятора на S3 виберіть `-Board devkit` або `-Board supermini` відповідно до плати. Для вузла з E22-900M30S вкажіть `-Radio m30s`. Підставте свої COM-порти та шлях до `export_edge`. Кожному сенсору й ретранслятору призначте унікальний ID від 1 до 65535. Для всіх пристроїв однієї мережі вкажіть однаковий `-NetId` (типово `1`). ID мережі також можна змінити командою `SET_NET_ID <1..255>`.
+Для сенсора або ретранслятора на S3 виберіть `-Board devkit` або `-Board supermini` відповідно до плати. Для вузла з E22-900M30S вкажіть `-Radio m30s`. Підставте свої COM-порти та шлях до `export_edge`. Кожному сенсору й ретранслятору призначте унікальний ID від 1 до 65535. Для всіх пристроїв однієї групи вкажіть однакові `-Channel` (`1..8`, типово `1` = `868,125 МГц`) і `-NetId` (`1..255`, типово `1`). Їх також можна змінити в консолі командами `SET_CHANNEL <1..8>` і `SET_NET_ID <1..255>`.
+
+| Канал (`-Channel`) | `1` *(типовий)* | `2` | `3` | `4` | `5` | `6` | `7` | `8` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Частота, МГц** | `868,125` | `863,300` | `864,100` | `864,900` | `865,700` | `866,500` | `867,300` | `869,525` |
 
 ### 3. Налаштуйте Wi-Fi з телефона
 
