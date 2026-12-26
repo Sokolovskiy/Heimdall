@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Heimdall — Схеми підключення всіх вузлів (Сенсор, Ретранслятор, Шлюз, Dev)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --fg: #0f172a;
+      --muted: #475569;
+      --hover: rgba(14, 165, 233, 0.12);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --card: #111827;
+        --border: #334155;
+        --fg: #f1f5f9;
+        --muted: #94a3b8;
+        --hover: rgba(56, 189, 248, 0.14);
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 1400px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .header-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    h1 { margin: 0; font-size: 1.2rem; font-weight: 700; }
+    h2 { margin: 0; font-size: 1rem; font-weight: 700; }
+    h3 { margin: 0 0 8px 0; font-size: 0.92rem; font-weight: 700; }
+    p { margin: 4px 0 0 0; }
+    .subtext { font-size: 0.84rem; color: var(--muted); }
+    code { font-family: ui-monospace, Consolas, monospace; font-size: 0.86em; }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn-ghost {
+      padding: 7px 12px; font-size: 12px; font-weight: 600; border-radius: 8px;
+      border: 1px solid var(--border); background: transparent; color: var(--muted);
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-ghost:hover { color: var(--fg); border-color: #0284c7; }
+    .tab-grid {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 14px;
+    }
+    @media (max-width: 1180px) { .tab-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 640px)  { .tab-grid { grid-template-columns: 1fr; } }
+    .tab-btn {
+      text-align: left; padding: 12px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--fg); cursor: pointer; transition: all 0.15s ease;
+    }
+    .tab-btn:hover { border-color: #0ea5e9; }
+    .tab-btn.active { background: #0284c7; color: #ffffff; border-color: #0284c7; box-shadow: 0 2px 6px rgba(2,132,199,0.28); }
+    .tab-title { font-size: 12px; font-weight: 700; }
+    .tab-sub { font-size: 11.5px; opacity: 0.85; margin-top: 2px; }
+    .sub-controls {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+      margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);
+    }
+    .seg-group {
+      display: inline-flex; flex-wrap: wrap; border-radius: 8px; border: 1px solid var(--border);
+      padding: 2px; background: var(--bg); gap: 2px;
+    }
+    .seg-btn {
+      padding: 6px 11px; font-size: 12px; font-weight: 600; border-radius: 6px;
+      border: none; background: transparent; color: var(--muted); cursor: pointer; transition: all 0.15s ease;
+    }
+    .seg-btn:hover { color: var(--fg); }
+    .seg-btn.active-blue   { background: #0284c7; color: #ffffff; }
+    .seg-btn.active-green  { background: #059669; color: #ffffff; }
+    .seg-btn.active-orange { background: #ea580c; color: #ffffff; }
+    .seg-btn.active-teal   { background: #0d9488; color: #ffffff; }
+    .banner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 10px 16px; font-size: 12px;
+    }
+    .banner-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
+    .swatch { width: 12px; height: 12px; border-radius: 999px; display: inline-block; flex-shrink: 0; background: #0ea5e9; }
+    .flash-cmd {
+      font-family: ui-monospace, Consolas, monospace; font-size: 12px; padding: 4px 10px;
+      border-radius: 6px; background: var(--bg); border: 1px solid var(--border); color: #10b981;
+      overflow-x: auto; max-width: 100%;
+    }
+    .svg-wrap { overflow-x: auto; padding: 10px; }
+    #schematic { width: 100%; min-width: 980px; height: auto; border-radius: 8px; display: block; background: #f8fafc; }
+    .bottom-grid { display: grid; grid-template-columns: 7fr 5fr; gap: 16px; align-items: start; }
+    @media (max-width: 1024px) { .bottom-grid { grid-template-columns: 1fr; } }
+    .notes-col { display: flex; flex-direction: column; gap: 16px; }
+    .table-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
+    th { padding: 8px 8px 8px 0; border-bottom: 1px solid var(--border); color: var(--muted); font-weight: 600; }
+    td { padding: 8px 8px 8px 0; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .mono { font-family: ui-monospace, Consolas, monospace; }
+    .bold { font-weight: 700; }
+    .semi { font-weight: 600; }
+    .muted { color: var(--muted); }
+    .text-red { color: #ef4444; }
+    .text-amber { color: #f59e0b; }
+    .text-emerald { color: #10b981; }
+    .text-sky { color: #0ea5e9; }
+    .text-orange { color: #f97316; }
+    .text-teal { color: #14b8a6; }
+    .text-purple { color: #a855f7; }
+    ul.clean-list, ol.clean-list { margin: 0; padding-left: 18px; color: var(--muted); font-size: 12.5px; display: flex; flex-direction: column; gap: 6px; }
+    ul.clean-list strong, ol.clean-list strong { color: var(--fg); }
+    .wire-group { cursor: pointer; transition: opacity 0.16s ease; }
+    .dimmed { opacity: 0.15 !important; }
+    .highlighted path.wire-core { filter: drop-shadow(0 0 5px rgba(14, 165, 233, 0.9)); stroke-width: 5.5px !important; }
+    .pin-row { cursor: pointer; transition: background-color 0.14s ease; }
+    .pin-row:hover { background-color: var(--hover); }
+    .pin-row.active-row { background-color: rgba(14, 165, 233, 0.22); }
+    svg text { user-select: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Top Header & Device Tabs -->
+    <div class="card">
+      <div class="header-top">
+        <div>
+          <h1>Heimdall — Монтажні схеми всіх вузлів мережі</h1>
+          <p class="subtext">
+            Реальна розпіновка плат (включно з тильною стороною за фото), ланцюгом живлення <code>1sNp + BMS 3A + IP2312 + TPS63020</code> та коментарями.
+          </p>
+        </div>
+        <div class="header-actions">
+          <a href="https://github.com/Sokolovskiy/Heimdall" class="btn-ghost" target="_blank" rel="noopener">← Репозиторій Heimdall</a>
+          <button id="btn-reset" type="button" class="btn-ghost">Скинути підсвітку ліній</button>
+        </div>
+      </div>
+
+      <!-- Device Tabs -->
+      <div class="tab-grid">
+        <button data-tab="sensor_prod" data-hash="sensor" type="button" class="tab-btn">
+          <div class="tab-title">1. Сенсор (Основний)</div>
+          <div class="tab-sub">S3 SuperMini + M30S / M22S + INMP441</div>
+        </button>
+        <button data-tab="relay_prod" data-hash="relay" type="button" class="tab-btn">
+          <div class="tab-title">2. Ретранслятор (Mesh)</div>
+          <div class="tab-sub">C3 SuperMini + M30S / M22S</div>
+        </button>
+        <button data-tab="gateway" data-hash="gateway" type="button" class="tab-btn">
+          <div class="tab-title">3. Шлюз (Основний + Dev)</div>
+          <div class="tab-sub">C3 SuperMini + M22S (Wi-Fi)</div>
+        </button>
+        <button data-tab="sensor_dev" data-hash="dev" type="button" class="tab-btn">
+          <div class="tab-title">4. Сенсор Dev (Опційно)</div>
+          <div class="tab-sub">S3 DevKitC N16R8 + M22S / M30S</div>
+        </button>
+        <button data-tab="power_subsystem" data-hash="power" type="button" class="tab-btn">
+          <div class="tab-title">5. Живлення детально</div>
+          <div class="tab-sub">1sNp + BMS 3A + IP2312 + TPS63020</div>
+        </button>
+      </div>
+
+      <!-- Sub-controls row -->
+      <div id="sub-controls" class="sub-controls">
+        <div id="wrap-view" class="seg-group">
+          <button id="btn-view-back" type="button" class="seg-btn">Вигляд знизу (як на фото)</button>
+          <button id="btn-view-top" type="button" class="seg-btn">Вигляд зверху (деталі)</button>
+        </div>
+
+        <div id="wrap-radio" class="seg-group" style="display:none;">
+          <button id="btn-radio-m30s" type="button" class="seg-btn">Радіо: E22-900M30S (5В, 1 Вт)</button>
+          <button id="btn-radio-m22s" type="button" class="seg-btn">Радіо: E22-900M22S (3.3В)</button>
+        </div>
+
+        <div id="wrap-power" class="seg-group">
+          <button id="btn-pwr-opt1" type="button" class="seg-btn"></button>
+          <button id="btn-pwr-opt2" type="button" class="seg-btn"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Net Info Banner -->
+    <div class="card banner">
+      <div class="banner-left">
+        <span id="net-swatch" class="swatch"></span>
+        <span id="net-title" class="bold">Натисніть на провід або рядок таблиці</span>
+        <span id="net-detail" class="muted">щоб підсвітити з'єднання</span>
+      </div>
+      <div id="flash-cmd" class="flash-cmd"></div>
+    </div>
+
+    <!-- Main SVG Schematic -->
+    <div class="card svg-wrap">
+      <svg id="schematic" viewBox="0 0 1360 980" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+
+    <!-- Tables & Engineering Notes -->
+    <div class="bottom-grid">
+      <div class="card">
+        <div class="table-head">
+          <h2 id="table-title">Таблиця з'єднань</h2>
+          <span class="subtext">Клік по рядку підсвічує провід</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Сигнал</th>
+                <th>Контролер</th>
+                <th>Периферія / Живлення</th>
+                <th>Коментар</th>
+              </tr>
+            </thead>
+            <tbody id="pin-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="notes-col">
+        <div id="device-notes-card" class="card"></div>
+
+        <div class="card">
+          <h3>Чим E22-900M30S кращий за E22-900M22S (і коли обрати M22S)</h3>
+          <ul class="clean-list">
+            <li><strong class="text-orange">У ~6× більша вихідна потужність:</strong> <code>M30S</code> має вбудований підсилювач PA до <strong>30 дБм (1 Вт)</strong> проти <strong>22 дБм (~160 мВт)</strong> у <code>M22S</code>. Це дає +6…+8 дБ запасу сигналу для лісу, посадок, складок рельєфу й низько встановлених антен.</li>
+            <li><strong>Компенсація SF10:</strong> при переході з SF11 на швидший <strong>SF10</strong> (для групових спрацювань і меншого ефірного часу) втрачається ~2.5 дБ чутливості — підсилювач PA модуля <code>M30S</code> перекриває цю втрату.</li>
+            <li><strong>Зручніше паяти вручну:</strong> у <code>M30S</code> крок контактів <strong>2.54 мм</strong> (звичайна гребінка), тоді як у <code>M22S</code> — дрібний <strong>1.27 мм</strong>.</li>
+            <li><strong class="text-teal">Коли все ж краще M22S:</strong> на <strong>шлюзі</strong> (він переважно слухає + прошивка <code>gateway_c3</code> налаштована під M22S), а також на сенсорах/ретрансляторах на коротких дистанціях, де важливі компактність і живлення від одного <code>TPS63020 (3.3V)</code>.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>Загальні правила для збірки 1sNp + BMS 3A + IP2312</h3>
+          <ul class="clean-list">
+            <li><strong>Порядок:</strong> Банки <code>1sNp</code> (збалансовані до ±0.05 В) → <code>B+/B-</code> плати BMS 3A → з <code>P+/P-</code> берете вихід на <code>IP2312 BAT+/BAT-</code> та через вимикач <code>SW</code> на <code>TPS63020 VIN</code> і дільник <code>100к/100к</code>.</li>
+            <li><strong>Перевірка IP2312:</strong> переконайтесь, що напруга заряду виставлена на <strong>4.20 В</strong> (а не 4.35 В), і струм заряду ≤ 2 А під 3A BMS.</li>
+            <li><strong>Два порти USB-C:</strong> заряджаємо акум через USB-C на <code>IP2312</code>; прошиваємо через USB-C на <code>ESP32</code> (при вимкненому <code>SW</code>).</li>
+            <li><strong>Шлюз на 24/7 USB:</strong> оскільки <code>IP2312</code> не має Power Path, для шлюзу в режимі ДБЖ бажано додати <code>P-MOSFET (AO3401) + діод Шотткі (SS34) + 10к</code>, щоб живити <code>TPS63020</code> від USB, поки заряджається АКБ.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const svg = document.getElementById('schematic');
+      const NS = 'http://www.w3.org/2000/svg';
+
+      const state = {
+        tab: 'sensor_prod', // sensor_prod | relay_prod | gateway | sensor_dev | power_subsystem
+        viewSide: 'back',   // back | top (ignored on devkit which uses top)
+        radioByTab: { sensor_prod: 'm30s', relay_prod: 'm30s', sensor_dev: 'm22s' },
+        powerMode: 'dual',  // dual | single5v | single3v3 | usb5v | std_bat | ups_path
+        activeNet: null
+      };
+
+      const NET_COLORS = {
+        vbat:      '#dc2626',
+        bat_adc:   '#db2777',
+        vcc5v:     '#ef4444',
+        vcc3v3:    '#f59e0b',
+        gnd:       '#1e293b',
+        lora_nss:  '#6366f1',
+        lora_sck:  '#0284c7',
+        lora_mosi: '#d97706',
+        lora_miso: '#059669',
+        lora_nrst: '#b45309',
+        lora_busy: '#0d9488',
+        lora_dio1: '#9333ea',
+        lora_rxen: '#15803d',
+        lora_txen: '#ea580c',
+        i2s_sck:   '#2563eb',
+        i2s_ws:    '#16a34a',
+        i2s_sd:    '#7c3aed'
+      };
+
+      function el(tag, attrs = {}, text = null) {
+        const node = document.createElementNS(NS, tag);
+        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+        if (text !== null) node.textContent = text;
+        return node;
+      }
+
+      function dot(x, y, color, r = 4.2) {
+        return el('circle', { cx: x, cy: y, r, fill: color });
+      }
+
+      function getCurrentRadio() {
+        if (state.tab === 'gateway') return 'm22s';
+        return state.radioByTab[state.tab] || 'm22s';
+      }
+
+      function getBoardType() {
+        if (state.tab === 'sensor_prod') return 's3_supermini';
+        if (state.tab === 'sensor_dev') return 's3_devkit';
+        return 'c3_supermini';
+      }
+
+      function getPresetConfig() {
+        const radio = getCurrentRadio();
+        const board = getBoardType();
+        const hasMic = (state.tab === 'sensor_prod' || state.tab === 'sensor_dev');
+        const hasAdc = (state.tab !== 'gateway');
+
+        let flashCmd = '';
+        if (state.tab === 'sensor_prod') flashCmd = `.\\scripts\\flash.ps1 -Role sensor -Board supermini -Radio ${radio} -Port COM42 -Id 1001`;
+        if (state.tab === 'relay_prod')  flashCmd = `.\\scripts\\flash.ps1 -Role relay -Board c3 -Radio ${radio} -Port COM45 -Id 100`;
+        if (state.tab === 'gateway')     flashCmd = '.\\scripts\\flash.ps1 -Role gateway -Port COM44 -Heartbeat 60';
+        if (state.tab === 'sensor_dev')  flashCmd = `.\\scripts\\flash.ps1 -Role sensor -Board devkit -Radio ${radio} -Port COM42 -Id 1001`;
+
+        const pins = {};
+        if (board === 's3_supermini') {
+          Object.assign(pins, {
+            nss: '10', mosi: '11', sck: '12', miso: '13',
+            nrst: '3', busy: '8', dio1: '7', rxen: '9', txen: '2',
+            i2s_sck: '4', i2s_ws: '5', i2s_sd: '6', bat_adc: '1'
+          });
+        } else if (board === 'c3_supermini' && state.tab === 'relay_prod') {
+          Object.assign(pins, {
+            nss: '7', mosi: '6', sck: '4', miso: '5',
+            nrst: '2', busy: '3', dio1: '10', rxen: '20', txen: '21',
+            bat_adc: '0'
+          });
+        } else if (board === 'c3_supermini' && state.tab === 'gateway') {
+          Object.assign(pins, {
+            nss: '7', mosi: '6', sck: '4', miso: '5',
+            nrst: '10', busy: '3', dio1: '1', rxen: '0', txen: '2'
+          });
+        } else if (board === 's3_devkit') {
+          Object.assign(pins, {
+            nss: '10', mosi: '11', sck: '12', miso: '13',
+            nrst: '9', busy: '14', dio1: '21', rxen: '47', txen: '48',
+            i2s_sck: '4', i2s_ws: '5', i2s_sd: '6', bat_adc: '1'
+          });
+        }
+
+        return { radio, board, hasMic, hasAdc, flashCmd, pins };
+      }
+
+      function buildRowsAndNotes(cfg) {
+        const rows = [];
+        const radioName = cfg.radio === 'm30s' ? 'E22-900M30S (10107 V1.0)' : 'E22-900M22S';
+        const radioVccText = cfg.radio === 'm30s'
+          ? '5.0 В (TPS63020 5V VOUT) + 470мкФ + 100нФ (обидва піни 9 і 10 = VCC)'
+          : '3.3 В (МАКС 3.7 В! Ніколи не 5 В!). Пін 10 на M22S — це GND!';
+
+        rows.push({
+          net: cfg.radio === 'm30s' ? 'vcc5v' : 'vcc3v3',
+          sig: cfg.radio === 'm30s' ? 'LoRa VCC (піни 9, 10)' : 'LoRa VCC (пін 9)',
+          mcu: cfg.radio === 'm30s' ? 'Не через ESP32!' : (state.powerMode === 'usb5v' ? 'Пін 3V3 (+470мкФ)' : 'TPS63020 3.3V'),
+          periph: `${radioName} VCC (${cfg.radio === 'm30s' ? '2 піни' : '1 пін'})`,
+          note: radioVccText
+        });
+        if (state.powerMode === 'dual') {
+          rows.push({
+            net: 'vcc3v3', sig: 'Живлення 3.3 В', mcu: 'Пін 3V3 (вхід)',
+            periph: cfg.hasMic ? 'TPS63020 3.3V → ESP32 3V3 + INMP441 VDD' : 'TPS63020 3.3V → ESP32 3V3',
+            note: 'Макс. ККД (~94%). Вимикайте SW перед підключенням USB!'
+          });
+        } else if (state.powerMode === 'single5v') {
+          rows.push({
+            net: 'vcc5v', sig: 'Живлення 5.0 В', mcu: 'Пін 5V (вхід)',
+            periph: 'TPS63020 5V → ESP32 5V (краще через діод Шотткі)',
+            note: '3.3В для INMP441 береться з піна 3V3 ESP32 (нижчий ККД).'
+          });
+        } else if (state.powerMode === 'single3v3') {
+          rows.push({
+            net: 'vcc3v3', sig: 'Живлення 3.3 В', mcu: 'Пін 3V3 (вхід)',
+            periph: `TPS63020 3.3V → ESP32 3V3 + ${radioName} VCC`,
+            note: 'Один перетворювач на весь пристрій! Вимикайте SW при прошивці по USB.'
+          });
+        } else {
+          rows.push({
+            net: 'vcc3v3', sig: 'Живлення USB 5В', mcu: 'USB-C порт плати',
+            periph: cfg.hasMic ? 'Пін 3V3 → M22S VCC + INMP441 VDD' : 'Пін 3V3 → M22S VCC (+470мкФ)',
+            note: 'Режим відладки від кабелю USB.'
+          });
+        }
+
+        rows.push({ net: 'gnd', sig: 'GND', mcu: 'Пін GND', periph: `Усі GND (${radioName}, BMS, TPS63020)`, note: 'Спільна земля. На E22 припаяйте кілька пінів GND.' });
+        rows.push({ net: 'lora_nss',  sig: 'NSS (CS)', mcu: `GPIO ${cfg.pins.nss}`,  periph: `${radioName} NSS`,  note: 'SPI2 Chip Select' });
+        rows.push({ net: 'lora_sck',  sig: 'SCK',      mcu: `GPIO ${cfg.pins.sck}`,  periph: `${radioName} SCK`,  note: 'SPI2 Clock (2 МГц)' });
+        rows.push({ net: 'lora_mosi', sig: 'MOSI',     mcu: `GPIO ${cfg.pins.mosi}`, periph: `${radioName} MOSI`, note: 'SPI2 MOSI' });
+        rows.push({ net: 'lora_miso', sig: 'MISO',     mcu: `GPIO ${cfg.pins.miso}`, periph: `${radioName} MISO`, note: 'SPI2 MISO' });
+        rows.push({ net: 'lora_nrst', sig: 'NRST',     mcu: `GPIO ${cfg.pins.nrst}`, periph: `${radioName} NRST`, note: 'Скидання SX1262 (Active LOW)' });
+        rows.push({ net: 'lora_busy', sig: 'BUSY',     mcu: `GPIO ${cfg.pins.busy}`, periph: `${radioName} BUSY`, note: 'Статус зайнятості SX1262' });
+        rows.push({ net: 'lora_dio1', sig: 'DIO1',     mcu: `GPIO ${cfg.pins.dio1}`, periph: `${radioName} DIO1`, note: 'Переривання TxDone / RxDone' });
+        rows.push({ net: 'lora_rxen', sig: 'RXEN',     mcu: `GPIO ${cfg.pins.rxen}`, periph: `${radioName} RXEN`, note: 'Керування ключем прийому' });
+        rows.push({ net: 'lora_txen', sig: 'TXEN',     mcu: `GPIO ${cfg.pins.txen}`, periph: `${radioName} TXEN`, note: 'Керування ключем передачі (DIO2 не підключати!)' });
+
+        if (cfg.hasMic) {
+          rows.push({ net: 'i2s_sck', sig: 'I2S SCK', mcu: `GPIO ${cfg.pins.i2s_sck}`, periph: 'INMP441 SCK (BCLK)', note: 'Тактування мікрофона' });
+          rows.push({ net: 'i2s_ws',  sig: 'I2S WS',  mcu: `GPIO ${cfg.pins.i2s_ws}`,  periph: 'INMP441 WS (LRCK)',  note: 'Вибір каналу (16 кГц)' });
+          rows.push({ net: 'i2s_sd',  sig: 'I2S SD',  mcu: `GPIO ${cfg.pins.i2s_sd}`,  periph: 'INMP441 SD',         note: 'Аудіопотік (INMP441 L/R → GND, VDD → 3.3V!)' });
+        }
+        if (cfg.hasAdc) {
+          rows.push({ net: 'bat_adc', sig: 'BAT_ADC', mcu: `GPIO ${cfg.pins.bat_adc}`, periph: 'Дільник 100к / 100к (+100нФ)', note: 'Підключати після BMS (P+/P-) до TPS63020' });
+        }
+
+        const notesHtml = [];
+        if (state.tab === 'sensor_prod') {
+          notesHtml.push(`<h3 class="text-emerald">Коментар: Бойовий сенсор (S3 SuperMini + ${cfg.radio.toUpperCase()})</h3>`);
+          notesHtml.push(`<ul class="clean-list">
+            <li><strong>Ідеальна зв'язка:</strong> 4 МБ Flash / 2 МБ Quad PSRAM, консоль по нативному USB-C.</li>
+            <li><strong>Радіомодуль:</strong> ${cfg.radio === 'm30s'
+              ? 'на <code>M30S (10107 V1.0)</code> два піни <code>VCC</code> з’єднати на <strong>5.0 В</strong>; 9 пінів <code>GND</code> у групах 3+8 — пропаяти кілька на землю; <code>470 мкФ + 100 нФ</code> обов’язково біля VCC!'
+              : 'на <code>M22S (10078 V2.0)</code> живлення <strong>суворо 3.3 В</strong> на один пін <code>VCC</code> (пін під ним — <code>GND</code>!).'}</li>
+            <li><strong>Мікрофон INMP441:</strong> <code>L/R</code> на <code>GND</code> (лівий канал), <code>VDD</code> <strong>суворо 3.3 В</strong>!</li>
+          </ul>`);
+        } else if (state.tab === 'relay_prod') {
+          notesHtml.push(`<h3 class="text-sky">Коментар: Mesh-ретранслятор (C3 SuperMini)</h3>`);
+          notesHtml.push(`<ul class="clean-list">
+            <li><strong>Без мікрофона:</strong> I2S і нейромережа не запускаються, пристрій лише приймає/ретранслює та шле <code>HEARTBEAT</code> із зарядом батареї (<code>GPIO 0</code>, мітка <code>M&lt;id&gt;</code>).</li>
+            <li><strong>Вибір радіо:</strong> для максимальної дальності — <code>M30S</code> (5В, 2× TPS63020); для максимальної автономності — <code>M22S</code> (3.3В, достатньо одного TPS63020 3.3V!).</li>
+            <li><strong class="text-amber">Увага — відмінність від Шлюзу!</strong> На C3 Ретрансляторі <code>RXEN=GPIO20</code>, <code>TXEN=GPIO21</code>, <code>DIO1=GPIO10</code>, <code>NRST=GPIO2</code>, а <code>GPIO0</code> зайнятий під <code>BAT_ADC</code>!</li>
+          </ul>`);
+        } else if (state.tab === 'gateway') {
+          notesHtml.push(`<h3 class="text-amber">Коментар: Базовий шлюз (C3 SuperMini + M22S)</h3>`);
+          notesHtml.push(`<ul class="clean-list">
+            <li><strong class="text-red">Важлива примітка:</strong> Прошивка шлюзу (<code>gateway_c3/</code>) підтримує саме <strong>E22-900M22S</strong> (22 дБм для ACK), а не M30S! Живлення M22S — <strong>суворо 3.3 В</strong> (макс. 3.7 В, не 5 В!).</li>
+            <li><strong>Достатньо 1× TPS63020 (3.3V):</strong> оскільки тут немає M30S, лінія 5В не потрібна — один TPS63020 (3.3V) дасть живлення і C3, і M22S з ККД ~94%.</li>
+            <li><strong>Різниця пінів від C3 Relay:</strong> тут <code>RXEN=GPIO0</code>, <code>TXEN=GPIO2</code>, <code>DIO1=GPIO1</code>, <code>NRST=GPIO10</code>, без дільника батареї! Вбудований LED — <code>GPIO 8</code>.</li>
+          </ul>`);
+        } else {
+          notesHtml.push(`<h3 class="text-purple">Коментар: Dev-сенсор (S3 DevKitC N16R8 + ${cfg.radio.toUpperCase()})</h3>`);
+          notesHtml.push(`<ul class="clean-list">
+            <li><strong>Стендовий/Dev варіант:</strong> 16 МБ Flash / 8 МБ Octal PSRAM, консоль по UART0 (921600 бод) та стрімінг PCM через USB-UART міст.</li>
+            <li><strong class="text-red">Живлення радіо:</strong> ${cfg.radio === 'm22s'
+              ? 'E22-900M22S — <strong>ТІЛЬКИ 3.3 В!</strong> Подавати 5 В на VCC M22S заборонено (згорить SX1262).'
+              : 'E22-900M30S — <strong>5.0 В</strong> від окремого TPS63020 (5V) + <code>470 мкФ + 100 нФ</code>.'}</li>
+            <li><strong>Особливі піни DevKitC:</strong> <code>RXEN=GPIO47</code>, <code>TXEN=GPIO48</code>, <code>DIO1=GPIO21</code>, <code>BUSY=GPIO14</code>, <code>NRST=GPIO9</code>. Не використовуйте GPIO 35–37 (Octal PSRAM).</li>
+          </ul>`);
+        }
+
+        return { rows, notesHtml: notesHtml.join('') };
+      }
+
+      function renderControls() {
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === state.tab);
+        });
+
+        const radio = getCurrentRadio();
+        const isDevkit = state.tab === 'sensor_dev';
+        const isPwrTab = state.tab === 'power_subsystem';
+        const canPickRadio = (state.tab === 'sensor_prod' || state.tab === 'relay_prod' || state.tab === 'sensor_dev');
+
+        document.getElementById('wrap-view').style.display = (isDevkit || isPwrTab) ? 'none' : 'inline-flex';
+        document.getElementById('wrap-radio').style.display = canPickRadio ? 'inline-flex' : 'none';
+
+        document.getElementById('btn-view-back').className = state.viewSide === 'back' ? 'seg-btn active-blue' : 'seg-btn';
+        document.getElementById('btn-view-top').className  = state.viewSide === 'top'  ? 'seg-btn active-blue' : 'seg-btn';
+
+        document.getElementById('btn-radio-m30s').className = radio === 'm30s' ? 'seg-btn active-orange' : 'seg-btn';
+        document.getElementById('btn-radio-m22s').className = radio === 'm22s' ? 'seg-btn active-teal' : 'seg-btn';
+
+        const opt1 = document.getElementById('btn-pwr-opt1');
+        const opt2 = document.getElementById('btn-pwr-opt2');
+        if (isPwrTab) {
+          opt1.dataset.pwr = 'std_bat';  opt1.textContent = 'Сенсор / Ретранслятор (звичайна)';
+          opt2.dataset.pwr = 'ups_path'; opt2.textContent = 'Шлюз 24/7 на USB (з Power Path)';
+        } else if (radio === 'm30s') {
+          opt1.dataset.pwr = 'dual';     opt1.textContent = 'Живлення: 2× TPS63020 (5В + 3.3В) ★';
+          opt2.dataset.pwr = 'single5v'; opt2.textContent = 'Живлення: 1× TPS63020 (лише 5В)';
+        } else {
+          opt1.dataset.pwr = 'single3v3'; opt1.textContent = 'Батарея: 1× TPS63020 (3.3В) ★';
+          opt2.dataset.pwr = 'usb5v';     opt2.textContent = 'Живлення від USB 5В (стенд)';
+        }
+        [opt1, opt2].forEach(b => {
+          b.className = (state.powerMode === b.dataset.pwr) ? 'seg-btn active-green' : 'seg-btn';
+        });
+      }
+
+      function addWire(parent, net, pathD, width = 3.4, title = '', detail = '', extra = []) {
+        const color = NET_COLORS[net] || '#0ea5e9';
+        let g = parent.querySelector(`g.wire-group[data-net="${net}"]`);
+        if (!g) {
+          g = el('g', { class: 'wire-group', 'data-net': net, 'data-title': title, 'data-detail': detail });
+          g.addEventListener('click', (e) => {
+            e.stopPropagation();
+            selectNet(net);
+          });
+          parent.appendChild(g);
+        }
+        g.appendChild(el('path', {
+          d: pathD, fill: 'none', stroke: '#ffffff', 'stroke-width': width + 4.2,
+          'stroke-linejoin': 'round', 'stroke-linecap': 'round'
+        }));
+        g.appendChild(el('path', {
+          class: 'wire-core', d: pathD, fill: 'none', stroke: color,
+          'stroke-width': width, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'
+        }));
+        extra.forEach(n => g.appendChild(n));
+      }
+
+      function renderPowerSubsystem() {
+        const isUps = (state.powerMode === 'ups_path');
+        document.getElementById('flash-cmd').textContent = isUps
+          ? 'Режим ДБЖ (Шлюз 24/7 на USB): IP2312 + BMS 3A + AO3401 + SS34 + 10к'
+          : 'Автономний вузол (Сенсор / Ретранслятор): 1sNp + BMS 3A + IP2312 + SW + TPS63020';
+        document.getElementById('table-title').textContent = 'Таблиця підключення підсистеми живлення (1sNp + BMS 1S 3A + IP2312 + TPS63020)';
+
+        const pwrRows = [
+          { net: 'vbat', sig: 'Банки 1sNp (+)', mcu: 'Усі «+» паралельно', periph: 'BMS 1S 3A → контакт B+', note: 'Перед спарюванням вирівняти напругу до ±0.05 В!' },
+          { net: 'gnd',  sig: 'Банки 1sNp (−)', mcu: 'Усі «−» паралельно', periph: 'BMS 1S 3A → контакт B−', note: 'Навантаження/заряд до B− не чіпати, тільки через P−!' },
+          { net: 'vcc5v',sig: 'Зарядка (+)',    mcu: 'BMS контакт P+',      periph: 'IP2312 контакт BAT+',    note: 'Захищений вихід батареї. На IP2312 має бути 4.20 В!' },
+          { net: 'gnd',  sig: 'Зарядка (−)',    mcu: 'BMS контакт P−',      periph: 'IP2312 контакт BAT−',    note: 'Спільна земля після захисту BMS 3A.' },
+          { net: 'vcc3v3',sig:'Живлення (+)',   mcu: 'BMS P+ (через SW)',   periph: 'TPS63020 VIN + R1 (100к)', note: isUps ? 'Через P-MOSFET AO3401 (авто-перемикач від USB)' : 'Вимикач SW знеструмлює плату при прошивці USB' },
+          { net: 'bat_adc',sig:'Дільник ADC',   mcu: 'Середина R1/R2',      periph: 'ESP32 GPIO 1 (S3) / GPIO 0 (C3)', note: '100к до P+ (після SW), 100к до GND + 100нФ' }
+        ];
+        const tbody = document.getElementById('pin-table-body');
+        tbody.innerHTML = pwrRows.map(r => `
+          <tr class="pin-row" data-net="${r.net}">
+            <td class="mono bold" style="color:${NET_COLORS[r.net] || 'inherit'}">${r.sig}</td>
+            <td class="mono semi">${r.mcu}</td>
+            <td class="semi">${r.periph}</td>
+            <td class="muted">${r.note}</td>
+          </tr>
+        `).join('');
+        tbody.querySelectorAll('.pin-row').forEach(tr => tr.addEventListener('click', () => selectNet(tr.dataset.net)));
+
+        document.getElementById('device-notes-card').innerHTML = `
+          <h3 class="text-emerald">Як це працює крок за кроком</h3>
+          <ol class="clean-list">
+            <li><strong>Батареї → BMS:</strong> паралельні банки (<code>1s2p / 1s3p</code>) паяєте виключно до <code>B+</code> та <code>B−</code> на платі захисту <code>BMS 1S 3A</code>.</li>
+            <li><strong>Вихід BMS (<code>P+ / P−</code>):</strong> це єдина захищена шина батареї. До неї підключаєте і зарядку <code>IP2312 (BAT+/BAT−)</code>, і (через вимикач <code>SW</code>) входи <code>VIN</code> перетворювачів <code>TPS63020</code>.</li>
+            <li><strong>Зарядка по USB-C:</strong> кабель 5В вставляєте в USB-C роз'єм модуля <code>IP2312</code> (або подаєте 5В на його входи <code>VIN/GND</code>).</li>
+            <li><strong>${isUps ? 'Power Path (режим ДБЖ для шлюзу):' : 'Коли вимикати SW:'}</strong> ${isUps
+              ? 'Коли на вході IP2312 з’являється 5В, діод SS34 живить TPS63020 напряму, а резистор 10к закриває P-MOSFET AO3401 — батарея спокійно заряджається до 100% і не сідає!'
+              : 'Під час прошивки/моніторингу через USB-C на самій платі ESP32 обов’язково вимкніть SW!'}</li>
+          </ol>
+        `;
+
+        svg.innerHTML = '';
+        const defs = el('defs');
+        defs.innerHTML = `
+          <linearGradient id="tps-green" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1c7c45"/><stop offset="100%" stop-color="#10512c"/></linearGradient>
+          <linearGradient id="bms-blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1d4ed8"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient>
+          <linearGradient id="ip-teal" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f766e"/><stop offset="100%" stop-color="#115e59"/></linearGradient>
+          <linearGradient id="metal-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f1f5f9"/><stop offset="50%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#94a3b8"/></linearGradient>
+          <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e2e8f0" stroke-width="0.7"/></pattern>
+        `;
+        svg.appendChild(defs);
+        svg.appendChild(el('rect', { width: 1360, height: 980, fill: 'url(#grid)', rx: 12 }));
+
+        svg.appendChild(el('text', { x: 24, y: 36, 'font-size': 21, 'font-weight': 800, fill: '#0f172a' },
+          `Детальна схема підключення живлення: 1sNp + BMS 1S 3A + IP2312 + TPS63020`));
+        svg.appendChild(el('text', { x: 24, y: 58, 'font-size': 13.5, 'font-weight': 700, fill: '#0369a1' },
+          isUps ? 'Режим ДБЖ (Шлюз 24/7 на USB): додано Power Path на P-MOSFET AO3401 + діоді Шотткі SS34 + 10 кОм'
+                : 'Стандартна схема (Сенсор / Ретранслятор): зарядка через USB-C на IP2312'));
+
+        const wires = el('g', { id: 'wires-layer' });
+        svg.appendChild(wires);
+
+        // 1. Cells (x=40..225, y=155..465) -> BMS (x=315..495, y=175..425)
+        addWire(wires, 'vbat', `M 225 205 H 255 V 300 H 225 M 255 225 H 315`, 4.5, 'АКБ (+) → BMS B+',
+          'Усі плюси паралельних банок 18650 з’єднані між собою і підключені до контакту B+ плати захисту BMS 1S 3A.', [dot(255, 225, '#dc2626')]);
+        addWire(wires, 'gnd', `M 225 235 H 275 V 375 H 315 M 275 330 H 225`, 4.5, 'АКБ (−) → BMS B−',
+          'Усі мінуси паралельних банок з’єднані між собою і підключені до контакту B− плати BMS.', [dot(275, 330, '#1e293b')]);
+
+        // 2. BMS P+ (495, 225) & P- (495, 375) -> IP2312 BAT+ (395, 645) & BAT- (395, 705)
+        addWire(wires, 'vcc5v', `M 495 225 H 555 V 645 H 495`, 4.2, 'BMS P+ ↔ IP2312 BAT+',
+          'Захищений «+» батареї іде на контакт BAT+ зарядного модуля IP2312.', [dot(555, 225, '#ef4444')]);
+        addWire(wires, 'gnd', `M 495 375 H 580 V 705 H 495`, 4.2, 'BMS P− ↔ IP2312 BAT− (Спільна земля)',
+          'Захищений «−» (P−) іде на BAT− модуля IP2312 та далі на спільну землю всієї схеми.', [dot(580, 375, '#1e293b')]);
+
+        // 3. BMS P+ -> Switch -> TPS63020 VIN & Divider
+        if (!isUps) {
+          addWire(wires, 'vcc3v3', `M 555 225 H 640 M 684 225 H 820 V 250 H 920 M 820 250 V 505 H 920 M 820 400 H 725`, 4.4,
+            'BMS P+ → Вимикач SW → TPS63020 VIN',
+            'Через вимикач SW живлення подається на TPS63020 (5В та 3.3В) і на дільник 100к/100к.', [
+              dot(640, 225, '#f59e0b', 4.5),
+              el('path', { d: 'M 640 225 L 680 206', stroke: '#f59e0b', 'stroke-width': 3.5, 'stroke-linecap': 'round' }),
+              dot(684, 225, '#f59e0b', 4.5),
+              el('text', { x: 662, y: 196, 'font-size': 13, 'font-weight': 800, fill: '#b45309', 'text-anchor': 'middle' }, 'Вимикач SW'),
+              dot(820, 250, '#f59e0b'), dot(820, 400, '#f59e0b')
+            ]);
+        } else {
+          // UPS Power Path: BMS P+ -> AO3401 (618..778) -> TPS63020 (920,505)
+          addWire(wires, 'vcc3v3', `M 555 225 H 618 M 778 225 H 825 V 505 H 920 M 825 250 H 920 M 825 400 H 725`, 4.4,
+            'Power Path (AO3401 + SS34) → TPS63020 VIN',
+            'Коли USB 5В підключено, діод SS34 живить TPS63020 напряму, а AO3401 відключає АКБ від навантаження!', [
+              dot(825, 250, '#f59e0b'), dot(825, 400, '#f59e0b')
+            ]);
+          // 5V from IP2312 VIN to Schottky & MOSFET Gate
+          addWire(wires, 'vcc5v', `M 140 645 H 85 V 825 H 670 V 287 M 670 825 H 795 V 225`, 3.6,
+            'USB 5V (IP2312 VIN) → Діод SS34 + Затвор AO3401',
+            'Подає 5В через діод Шотткі SS34 на перетворювач та закриває P-MOSFET під час роботи від мережі.', [
+              dot(670, 825, '#ef4444'), dot(795, 225, '#ef4444')
+            ]);
+        }
+
+        // Common GND across bottom to TPS5V, TPS3V3, Divider
+        addWire(wires, 'gnd', `M 580 705 V 880 H 860 V 535 H 920 M 860 280 H 920 M 860 475 H 725`, 4.0,
+          'Спільна земля (P−) → TPS63020 GND + Дільник',
+          'Усі мінуси після BMS (P−) з’єднані разом.', [dot(860, 280, '#1e293b'), dot(860, 475, '#1e293b')]);
+
+        // Divider ADC output -> MCU
+        addWire(wires, 'bat_adc', `M 725 435 H 795 V 740 H 920`, 3.5,
+          'Середня точка дільника → ESP32 ADC (GPIO 1 / GPIO 0)',
+          'Напруга батареї ділиться навпіл (100к/100к) і йде на АЦП контролера.');
+
+        // Draw Battery Cells (1s2p example)
+        const cells = el('g', { transform: 'translate(40, 155)' });
+        cells.innerHTML = `
+          <rect x="0" y="0" width="185" height="310" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+          <text x="92" y="24" font-size="14" font-weight="800" fill="#0f172a" text-anchor="middle">Батарея 1sNp (3.7 В)</text>
+          <rect x="20" y="38" width="145" height="58" rx="8" fill="#1e40af"/>
+          <rect x="165" y="52" width="10" height="30" rx="2" fill="#cbd5e1"/>
+          <text x="92" y="72" font-size="13" font-weight="800" fill="#ffffff" text-anchor="middle">18650 #1 (3.0–4.2В)</text>
+          <text x="155" y="54" font-size="12" font-weight="800" fill="#fca5a5" text-anchor="end">+</text>
+          <text x="155" y="88" font-size="12" font-weight="800" fill="#e2e8f0" text-anchor="end">−</text>
+
+          <rect x="20" y="128" width="145" height="58" rx="8" fill="#1e40af"/>
+          <rect x="165" y="142" width="10" height="30" rx="2" fill="#cbd5e1"/>
+          <text x="92" y="162" font-size="13" font-weight="800" fill="#ffffff" text-anchor="middle">18650 #2 (паралельно)</text>
+
+          <rect x="20" y="220" width="145" height="58" rx="8" fill="#1e3a8a" stroke="#93c5fd" stroke-dasharray="4 3"/>
+          <text x="92" y="253" font-size="12" font-weight="700" fill="#dbeafe" text-anchor="middle">+ 18650 #3..N (за потреби)</text>
+        `;
+        svg.appendChild(cells);
+
+        // Draw BMS 1S 3A
+        const bms = el('g', { transform: 'translate(315, 175)' });
+        bms.innerHTML = `
+          <rect x="0" y="4" width="180" height="250" rx="10" fill="#0f172a" opacity="0.16"/>
+          <rect x="0" y="0" width="180" height="250" rx="10" fill="url(#bms-blue)" stroke="#1e3a8a" stroke-width="2"/>
+          <text x="90" y="30" font-size="15" font-weight="800" fill="#ffffff" text-anchor="middle">BMS 1S 3A</text>
+          <text x="90" y="50" font-size="11.5" fill="#bfdbfe" text-anchor="middle">Плата захисту (DW01+MOSFET)</text>
+          <rect x="36" y="88" width="108" height="72" rx="6" fill="#172554" stroke="#60a5fa"/>
+          <text x="90" y="114" font-size="11.5" font-weight="700" fill="#e2e8f0" text-anchor="middle">Захист від:</text>
+          <text x="90" y="132" font-size="11" fill="#93c5fd" text-anchor="middle">• КЗ та струму >3А</text>
+          <text x="90" y="148" font-size="11" fill="#93c5fd" text-anchor="middle">• Перерозряду <2.5В</text>
+
+          <circle cx="0" cy="50" r="7" fill="#dfb86d" stroke="#78350f"/><text x="14" y="55" font-size="14" font-weight="800" fill="#fca5a5">B+</text>
+          <circle cx="0" cy="200" r="7" fill="#dfb86d" stroke="#78350f"/><text x="14" y="205" font-size="14" font-weight="800" fill="#e2e8f0">B−</text>
+
+          <circle cx="180" cy="50" r="7" fill="#dfb86d" stroke="#78350f"/><text x="166" y="55" font-size="14" font-weight="800" fill="#fef08a" text-anchor="end">P+</text>
+          <circle cx="180" cy="200" r="7" fill="#dfb86d" stroke="#78350f"/><text x="166" y="205" font-size="14" font-weight="800" fill="#e2e8f0" text-anchor="end">P−</text>
+        `;
+        svg.appendChild(bms);
+
+        // Draw IP2312 Module
+        const ip = el('g', { transform: 'translate(140, 585)' });
+        ip.innerHTML = `
+          <rect x="0" y="4" width="355" height="170" rx="10" fill="#0f172a" opacity="0.16"/>
+          <rect x="0" y="0" width="355" height="170" rx="10" fill="url(#ip-teal)" stroke="#115e59" stroke-width="2"/>
+          <!-- USB-C on left -->
+          <rect x="-18" y="60" width="36" height="50" rx="5" fill="url(#metal-silver)" stroke="#475569" stroke-width="1.5"/>
+          <text x="0" y="89" font-size="10.5" font-weight="800" fill="#1e293b" text-anchor="middle" transform="rotate(-90 0 85)">USB-C 5V</text>
+
+          <text x="180" y="30" font-size="16" font-weight="800" fill="#ffffff" text-anchor="middle">Модуль заряду IP2312 (до 3А)</text>
+          <text x="180" y="52" font-size="12" fill="#ccfbf1" text-anchor="middle">Імпульсний Buck-зарядник 1S Li-Ion</text>
+
+          <rect x="85" y="72" width="190" height="52" rx="6" fill="#042f2e" stroke="#5eead4"/>
+          <text x="180" y="94" font-size="12" font-weight="800" fill="#fde047" text-anchor="middle">⚠ Перевірити: режим 4.20 В!</text>
+          <text x="180" y="112" font-size="11" fill="#99f6e4" text-anchor="middle">(не 4.35 В · струм ≤ 2А під 3A BMS)</text>
+
+          <circle cx="0" cy="60" r="6" fill="#dfb86d" stroke="#78350f"/><text x="24" y="64" font-size="12" font-weight="800" fill="#fecaca">VIN (5V)</text>
+          <circle cx="355" cy="60" r="7" fill="#dfb86d" stroke="#78350f"/><text x="340" y="65" font-size="13" font-weight="800" fill="#fef08a" text-anchor="end">BAT+</text>
+          <circle cx="355" cy="120" r="7" fill="#dfb86d" stroke="#78350f"/><text x="340" y="125" font-size="13" font-weight="800" fill="#e2e8f0" text-anchor="end">BAT−</text>
+        `;
+        svg.appendChild(ip);
+
+        // Draw Power Path block if UPS
+        if (isUps) {
+          const pp = el('g', { transform: 'translate(618, 172)' });
+          pp.innerHTML = `
+            <rect x="0" y="0" width="160" height="115" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.6"/>
+            <text x="80" y="20" font-size="12" font-weight="800" fill="#92400e" text-anchor="middle">Power Path (ДБЖ)</text>
+            <text x="80" y="42" font-size="11.5" font-weight="700" fill="#78350f" text-anchor="middle">P-MOSFET AO3401</text>
+            <text x="80" y="62" font-size="11" fill="#78350f" text-anchor="middle">+ Діод Шотткі SS34</text>
+            <text x="80" y="80" font-size="11" fill="#78350f" text-anchor="middle">+ Резистор 10к на GND</text>
+            <text x="80" y="102" font-size="10.5" font-weight="700" fill="#b45309" text-anchor="middle">АКБ не живить під час USB</text>
+          `;
+          svg.appendChild(pp);
+        }
+
+        // Draw Divider (600, 380)
+        const div = el('g', { transform: 'translate(605, 378)' });
+        div.innerHTML = `
+          <rect x="0" y="0" width="120" height="116" rx="8" fill="#fff1f2" stroke="#fda4af" stroke-width="1.6"/>
+          <text x="60" y="20" font-size="12" font-weight="800" fill="#9f1239" text-anchor="middle">Дільник 100к/100к</text>
+          <text x="60" y="42" font-size="11.5" font-weight="700" fill="#78350f" text-anchor="middle">R1 100к (до P+)</text>
+          <text x="60" y="62" font-size="11.5" font-weight="700" fill="#be185d" text-anchor="middle">→ ADC (GPIO 1 / 0)</text>
+          <text x="60" y="82" font-size="11.5" font-weight="700" fill="#78350f" text-anchor="middle">R2 100к + 100нФ</text>
+          <text x="60" y="102" font-size="11" fill="#475569" text-anchor="middle">(до GND / P−)</text>
+        `;
+        svg.appendChild(div);
+
+        // Draw TPS63020 5V & 3.3V on the right (x=920)
+        const t5 = el('g', { transform: 'translate(920, 210)' });
+        t5.innerHTML = `
+          <rect x="0" y="0" width="380" height="140" rx="10" fill="url(#tps-green)" stroke="#064e3b" stroke-width="1.8"/>
+          <text x="190" y="28" font-size="15" font-weight="800" fill="#ffffff" text-anchor="middle">TPS63020 → 5.0 В (тільки якщо є M30S)</text>
+          <text x="190" y="52" font-size="12.5" fill="#bbf7d0" text-anchor="middle">VOUT (+5.0 В) ──▶ E22-900M30S VCC (+470мкФ + 100нФ)</text>
+          <text x="190" y="76" font-size="12" fill="#d1fae5" text-anchor="middle">Для Шлюзу та Ретранслятора на M22S цей блок НЕ потрібен!</text>
+          <circle cx="0" cy="40" r="6" fill="#dfb86d" stroke="#78350f"/><text x="14" y="45" font-size="12" font-weight="800" fill="#fecaca">VIN</text>
+          <circle cx="0" cy="70" r="6" fill="#dfb86d" stroke="#78350f"/><text x="14" y="75" font-size="12" font-weight="800" fill="#e2e8f0">GND</text>
+        `;
+        svg.appendChild(t5);
+
+        const t3 = el('g', { transform: 'translate(920, 465)' });
+        t3.innerHTML = `
+          <rect x="0" y="0" width="380" height="145" rx="10" fill="url(#tps-green)" stroke="#064e3b" stroke-width="1.8"/>
+          <text x="190" y="28" font-size="15" font-weight="800" fill="#ffffff" text-anchor="middle">TPS63020 → 3.3 В (ККД ~94%)</text>
+          <text x="190" y="54" font-size="12.5" fill="#fde68a" text-anchor="middle">VOUT (+3.3 В) ──▶ ESP32 (пін 3V3) + INMP441 / M22S</text>
+          <text x="190" y="80" font-size="12" fill="#d1fae5" text-anchor="middle">Працює на всьому розряді 1S Li-Ion (від 4.2 В до 2.8 В)</text>
+          <circle cx="0" cy="40" r="6" fill="#dfb86d" stroke="#78350f"/><text x="14" y="45" font-size="12" font-weight="800" fill="#fecaca">VIN</text>
+          <circle cx="0" cy="70" r="6" fill="#dfb86d" stroke="#78350f"/><text x="14" y="75" font-size="12" font-weight="800" fill="#e2e8f0">GND</text>
+        `;
+        svg.appendChild(t3);
+
+        // ADC target badge
+        const adcBox = el('g', { transform: 'translate(920, 690)' });
+        adcBox.innerHTML = `
+          <rect x="0" y="0" width="380" height="90" rx="10" fill="#fdf2f8" stroke="#f472b6" stroke-width="1.6"/>
+          <text x="190" y="34" font-size="14" font-weight="800" fill="#9d174d" text-anchor="middle">Сигнал BAT_ADC → на ESP32</text>
+          <text x="190" y="58" font-size="12" font-weight="700" fill="#be185d" text-anchor="middle">GPIO 1 (ESP32-S3 Сенсор) · GPIO 0 (ESP32-C3 Ретранслятор)</text>
+        `;
+        svg.appendChild(adcBox);
+
+        // Bottom rule banner
+        const foot = el('g');
+        foot.innerHTML = `
+          <rect x="24" y="936" width="1312" height="28" rx="6" fill="#fee2e2" stroke="#fca5a5"/>
+          <text x="680" y="955" font-size="13" font-weight="800" fill="#991b1b" text-anchor="middle">
+            ЗАПАМ'ЯТАЙТЕ: Батареї паяємо ДО B+/B− на BMS · Зарядку IP2312 та TPS63020 беремо ТІЛЬКИ з P+/P− на BMS!
+          </text>
+        `;
+        svg.appendChild(foot);
+
+        applyHighlight();
+      }
+
+      function renderSchematic() {
+        if (state.tab === 'power_subsystem') {
+          renderPowerSubsystem();
+          return;
+        }
+        const cfg = getPresetConfig();
+        const { rows, notesHtml } = buildRowsAndNotes(cfg);
+        document.getElementById('flash-cmd').textContent = cfg.flashCmd;
+        document.getElementById('device-notes-card').innerHTML = notesHtml;
+
+        const titles = {
+          sensor_prod: `Таблиця з’єднань: Бойовий Сенсор (S3 SuperMini + E22-900${cfg.radio.toUpperCase()} + INMP441)`,
+          relay_prod:  `Таблиця з’єднань: Mesh-ретранслятор (C3 SuperMini + E22-900${cfg.radio.toUpperCase()})`,
+          gateway:     'Таблиця з’єднань: Базовий Шлюз (C3 SuperMini + E22-900M22S)',
+          sensor_dev:  `Таблиця з’єднань: Dev-Сенсор (S3 DevKitC N16R8 + E22-900${cfg.radio.toUpperCase()} + INMP441)`
+        };
+        document.getElementById('table-title').textContent = titles[state.tab];
+
+        const tbody = document.getElementById('pin-table-body');
+        tbody.innerHTML = rows.map(r => `
+          <tr class="pin-row" data-net="${r.net}">
+            <td class="mono bold" style="color:${NET_COLORS[r.net] || 'inherit'}">${r.sig}</td>
+            <td class="mono semi">${r.mcu}</td>
+            <td class="semi">${r.periph}</td>
+            <td class="muted">${r.note}</td>
+          </tr>
+        `).join('');
+        tbody.querySelectorAll('.pin-row').forEach(tr => {
+          tr.addEventListener('click', () => selectNet(tr.dataset.net));
+        });
+
+        // Build SVG
+        svg.innerHTML = '';
+        const defs = el('defs');
+        defs.innerHTML = `
+          <linearGradient id="pcb-dark" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22272e"/><stop offset="100%" stop-color="#111519"/></linearGradient>
+          <linearGradient id="pcb-green" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2a8248"/><stop offset="100%" stop-color="#185a31"/></linearGradient>
+          <linearGradient id="pcb-purple" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#764299"/><stop offset="100%" stop-color="#4c2669"/></linearGradient>
+          <linearGradient id="tps-green" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1c7c45"/><stop offset="100%" stop-color="#10512c"/></linearGradient>
+          <linearGradient id="bms-blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1d4ed8"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient>
+          <linearGradient id="shield-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#faebc0"/><stop offset="60%" stop-color="#d7b467"/><stop offset="100%" stop-color="#b89246"/></linearGradient>
+          <linearGradient id="metal-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f1f5f9"/><stop offset="50%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#94a3b8"/></linearGradient>
+          <linearGradient id="antenna-dark" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#1e293b"/><stop offset="45%" stop-color="#475569"/><stop offset="100%" stop-color="#0f172a"/></linearGradient>
+          <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e2e8f0" stroke-width="0.7"/></pattern>
+        `;
+        svg.appendChild(defs);
+        svg.appendChild(el('rect', { width: 1360, height: 980, fill: 'url(#grid)', rx: 12 }));
+
+        const sideTxt = cfg.board === 's3_devkit'
+          ? 'ВИГЛЯД ЗВЕРХУ (DevKitC)'
+          : (state.viewSide === 'back' ? 'ВИГЛЯД ЗНИЗУ (тильна сторона як на фото)' : 'ВИГЛЯД ЗВЕРХУ (сторона деталей)');
+
+        svg.appendChild(el('text', { x: 24, y: 32, 'font-size': 19, 'font-weight': 800, fill: '#0f172a' }, titles[state.tab].replace('Таблиця з’єднань: ', 'Схема: ')));
+        svg.appendChild(el('text', { x: 24, y: 52, 'font-size': 13, 'font-weight': 700, fill: '#0369a1' }, `${sideTxt} · ${cfg.flashCmd}`));
+
+        // -----------------------------------------------------------
+        // Compute MCU & Radio pin coordinates
+        // -----------------------------------------------------------
+        const mcuPins = {};
+        let mcuBox = { x: 525, y: 215, w: 170, h: 300 };
+
+        if (cfg.board === 's3_supermini') {
+          const left  = state.viewSide === 'back' ? ['5V', 'GND', '3V3', '13', '12', '11', '10', '9', '8'] : ['TX', 'RX', '1', '2', '3', '4', '5', '6', '7'];
+          const right = state.viewSide === 'back' ? ['TX', 'RX', '1', '2', '3', '4', '5', '6', '7'] : ['5V', 'GND', '3V3', '13', '12', '11', '10', '9', '8'];
+          left.forEach((l, i)  => { mcuPins[l] = { x: 537, y: 251 + i * 28, side: 'L' }; });
+          right.forEach((l, i) => { mcuPins[l] = { x: 683, y: 251 + i * 28, side: 'R' }; });
+        } else if (cfg.board === 'c3_supermini') {
+          mcuBox = { x: 525, y: 230, w: 170, h: 272 };
+          // C3 SuperMini: Back view -> Left: 5V,GND,3V3,4,3,2,1,0 | Right: 5,6,7,8,9,10,20,21
+          const left  = state.viewSide === 'back' ? ['5V', 'GND', '3V3', '4', '3', '2', '1', '0'] : ['5', '6', '7', '8', '9', '10', '20', '21'];
+          const right = state.viewSide === 'back' ? ['5', '6', '7', '8', '9', '10', '20', '21'] : ['5V', 'GND', '3V3', '4', '3', '2', '1', '0'];
+          left.forEach((l, i)  => { mcuPins[l] = { x: 537, y: 266 + i * 28, side: 'L' }; });
+          right.forEach((l, i) => { mcuPins[l] = { x: 683, y: 266 + i * 28, side: 'R' }; });
+        } else if (cfg.board === 's3_devkit') {
+          mcuBox = { x: 510, y: 140, w: 196, h: 455 };
+          const left  = ['3V3', 'RST', '4', '5', '6', '7', '15', '16', '17', '18', '8', '3', '46', '9', '10', '11', '12', '13', '14'];
+          const right = ['5V', 'GND', '43', '44', '1', '2', '42', '41', '40', '39', '38', '37', '36', '35', '0', '45', '48', '47', '21', '20', '19'];
+          left.forEach((l, i)  => { mcuPins[l] = { x: 522, y: 170 + i * 20, side: 'L' }; });
+          right.forEach((l, i) => { mcuPins[l] = { x: 694, y: 170 + i * 20, side: 'R' }; });
+        }
+
+        // Radio E22 (22 pins: M30S has VCC on 9 & 10; M22S has VCC on 9 ONLY, pin 10 = GND!)
+        const vcc2Slot = (cfg.radio === 'm30s') ? 'VCC2' : 'GND';
+        const e22Side = (cfg.board === 's3_devkit') ? 'top' : state.viewSide;
+        const e22LeftTop     = e22Side === 'back' ? ['GND', 'ANT', 'GND'] : ['GND', 'GND', 'GND'];
+        const e22RightTop    = e22Side === 'back' ? ['GND', 'GND', 'GND'] : ['GND', 'ANT', 'GND'];
+        const e22LeftBottom  = e22Side === 'back'
+          ? ['NSS', 'SCK', 'MOSI', 'MISO', 'NRST', 'BUSY', 'DIO1', 'GND']
+          : ['GND', 'GND', 'RXEN', 'TXEN', 'DIO2', 'VCC1', vcc2Slot, 'GND'];
+        const e22RightBottom = e22Side === 'back'
+          ? ['GND', 'GND', 'RXEN', 'TXEN', 'DIO2', 'VCC1', vcc2Slot, 'GND']
+          : ['NSS', 'SCK', 'MOSI', 'MISO', 'NRST', 'BUSY', 'DIO1', 'GND'];
+
+        const e22Pins = { L_GND: [], R_GND: [] };
+        e22LeftTop.forEach((l, i)     => { const y = 136 + i * 26; if (l === 'GND') e22Pins.L_GND.push({ x: 965, y }); else e22Pins[l] = { x: 965, y, side: 'L' }; });
+        e22RightTop.forEach((l, i)    => { const y = 136 + i * 26; if (l === 'GND') e22Pins.R_GND.push({ x: 1175, y }); else e22Pins[l] = { x: 1175, y, side: 'R' }; });
+        e22LeftBottom.forEach((l, i)  => { const y = 248 + i * 26; if (l === 'GND') e22Pins.L_GND.push({ x: 965, y }); else e22Pins[l] = { x: 965, y, side: 'L' }; });
+        e22RightBottom.forEach((l, i) => { const y = 248 + i * 26; if (l === 'GND') e22Pins.R_GND.push({ x: 1175, y }); else e22Pins[l] = { x: 1175, y, side: 'R' }; });
+
+        // -----------------------------------------------------------
+        // WIRES LAYER
+        // -----------------------------------------------------------
+        const wires = el('g', { id: 'wires-layer' });
+        svg.appendChild(wires);
+
+        const isUsbOnly = (state.powerMode === 'usb5v');
+        const hasTps5v  = (cfg.radio === 'm30s');
+        const hasTps3v3 = (state.powerMode === 'dual' || state.powerMode === 'single3v3');
+
+        // Power wiring (when not USB-only)
+        if (!isUsbOnly) {
+          // Battery + BMS + IP2312 + Switch bus at x=264
+          let vbatPath = `M 140 120 H 164 M 198 120 H 264`;
+          if (cfg.hasAdc) vbatPath += ` M 264 175 H 278`;
+          if (hasTps5v)   vbatPath += ` M 264 120 V 310 H 240`;
+          if (hasTps3v3)  vbatPath += ` M 264 ${hasTps5v ? 310 : 120} V 504 H 240`;
+          addWire(wires, 'vbat', vbatPath, 4, 'Живлення від АКБ (1sNp + BMS 3A + IP2312)',
+            'Через плату захисту BMS (P+/P-) та вимикач SW на TPS63020 VIN і дільник ADC.', [
+              dot(164, 120, '#dc2626', 4),
+              el('path', { d: 'M 164 120 L 194 106', stroke: '#dc2626', 'stroke-width': 3.2, 'stroke-linecap': 'round' }),
+              dot(198, 120, '#dc2626', 4),
+              el('text', { x: 181, y: 100, 'font-size': 12, 'font-weight': 700, fill: '#b91c1c', 'text-anchor': 'middle' }, 'SW'),
+              cfg.hasAdc ? dot(264, 175, '#dc2626') : el('g'),
+              (hasTps5v && hasTps3v3) ? dot(264, 310, '#dc2626') : el('g')
+            ]);
+        }
+
+        // BAT_ADC -> MCU ADC pin
+        if (cfg.hasAdc) {
+          const pAdc = mcuPins[cfg.pins.bat_adc];
+          if (pAdc.side === 'R') {
+            const topBypassY = (cfg.board === 's3_devkit') ? 116 : 195;
+            const pathStr = (cfg.board === 's3_devkit')
+              ? `M 408 195 H 424 V ${topBypassY} H 736 V ${pAdc.y} H ${pAdc.x}`
+              : `M 408 195 H 736 V ${pAdc.y} H ${pAdc.x}`;
+            addWire(wires, 'bat_adc', pathStr, 3.4,
+              `BAT_ADC → GPIO ${cfg.pins.bat_adc}`, 'Дільник 100к / 100к (+100нФ) на АЦП контролера.');
+          } else {
+            addWire(wires, 'bat_adc', `M 408 195 H 424 V ${pAdc.y} H ${pAdc.x}`, 3.4,
+              `BAT_ADC → GPIO ${cfg.pins.bat_adc}`, 'Дільник 100к / 100к (+100нФ) на АЦП контролера.');
+          }
+        }
+
+        // 5V Bus (only if M30S)
+        const vcc1 = e22Pins.VCC1, vcc2 = e22Pins.VCC2;
+        if (hasTps5v) {
+          const busX = vcc1.side === 'R' ? 1236 : 910;
+          addWire(wires, 'vcc5v',
+            `M 240 414 H 296 V 74 H ${busX} V ${vcc2.y} H ${vcc2.x} M ${busX} ${vcc1.y} H ${vcc1.x}`, 4.4,
+            '5.0 В (TPS63020 5V) → E22-900M30S VCC', 'Окреме 5В живлення підсилювача PA (+ 470 мкФ і 100 нФ на GND).',
+            [dot(busX, vcc1.y, '#ef4444')]);
+          if (state.powerMode === 'single5v') {
+            const p5 = mcuPins['5V'];
+            const bx = p5.side === 'L' ? 492 : 750;
+            addWire(wires, 'vcc5v', `M ${bx} 74 V ${p5.y} H ${p5.x}`, 4.2, '', '', [dot(bx, 74, '#ef4444')]);
+          }
+        }
+
+        // 3.3V Bus
+        const p3v3 = mcuPins['3V3'];
+        const v3LeftX = (cfg.board === 's3_devkit') ? 476 : 458;
+        let v3d = '';
+        const v3Extras = [];
+        if (hasTps3v3) {
+          if (p3v3.side === 'L') {
+            v3d = `M 240 608 H 314 V 662 H ${v3LeftX} V ${p3v3.y} H ${p3v3.x}`;
+          } else {
+            v3d = `M 240 608 H 314 V 662 H 762 V ${p3v3.y} H ${p3v3.x}`;
+          }
+        }
+        if (cfg.hasMic) {
+          if (hasTps3v3 && p3v3.side === 'L') {
+            v3d += ` M ${v3LeftX} 662 H 830 V 850 H 955`;
+            v3Extras.push(dot(v3LeftX, 662, '#f59e0b'));
+          } else if (hasTps3v3 && p3v3.side === 'R') {
+            v3d += ` M 762 662 V 850 H 955`;
+            v3Extras.push(dot(762, 662, '#f59e0b'));
+          } else if (p3v3.side === 'L') {
+            v3d = `M ${p3v3.x} ${p3v3.y} H ${v3LeftX} V 662 H 830 V 850 H 955`;
+          } else {
+            v3d = `M ${p3v3.x} ${p3v3.y} H 762 V 850 H 955`;
+          }
+        }
+        if (cfg.radio === 'm22s') {
+          const rx = vcc1.side === 'R' ? 1236 : 910;
+          if (hasTps3v3) {
+            v3d += ` M ${p3v3.side === 'L' ? v3LeftX : 762} 662 H ${rx} V ${vcc1.y} H ${vcc1.x}`;
+            v3Extras.push(dot(rx, vcc1.y, '#f59e0b'));
+          } else {
+            // USB 5V -> ESP32 3V3 -> M22S VCC (Pin 9 only; Pin 10 is GND!)
+            const sx = p3v3.side === 'L' ? v3LeftX : 762;
+            v3d += ` M ${p3v3.x} ${p3v3.y} H ${sx} V 662 H ${rx} V ${vcc1.y} H ${vcc1.x}`;
+            v3Extras.push(dot(rx, vcc1.y, '#f59e0b'));
+          }
+        }
+        if (v3d) {
+          addWire(wires, 'vcc3v3', v3d, 4.1, 'Шина 3.3 В',
+            cfg.radio === 'm22s' ? 'Живить ESP32, E22-900M22S (макс. 3.7В!) та INMP441.' : 'Живить ESP32 та INMP441 VDD.', v3Extras);
+        }
+
+        // Common GND
+        const pGnd = mcuPins['GND'];
+        const gndTrunkX = pGnd.side === 'L' ? 474 : 778;
+        let gndD = `M ${pGnd.x} ${pGnd.y} H ${gndTrunkX} V 905 H 916`;
+        const gndExtras = [];
+        if (!isUsbOnly) {
+          gndD += ` M 140 168 H 278 V 905 H ${gndTrunkX}`;
+          if (cfg.hasAdc) { gndD += ` M 278 240 H 275`; gndExtras.push(dot(278, 240, '#1e293b')); }
+          if (hasTps5v)   { gndD += ` M 278 336 H 240`; gndExtras.push(dot(278, 336, '#1e293b')); }
+          if (hasTps3v3)  { gndD += ` M 278 530 H 240`; gndExtras.push(dot(278, 530, '#1e293b')); }
+          gndExtras.push(dot(gndTrunkX, 905, '#1e293b'));
+        }
+        if (cfg.hasMic) {
+          gndD += ` M 916 905 V 790 H 955 M 916 820 H 955`;
+          gndExtras.push(dot(916, 820, '#1e293b'));
+        }
+        const e22LGnds = e22Pins.L_GND.map(p => `M ${p.x} ${p.y} H 938`).join(' ');
+        const e22RGnds = e22Pins.R_GND.map(p => `M ${p.x} ${p.y} H 1198`).join(' ');
+        gndD += ` ${e22LGnds} M 938 136 V 678 H ${gndTrunkX} ${e22RGnds} M 1198 136 V 678 H 938`;
+        gndExtras.push(dot(gndTrunkX, 678, '#1e293b'), dot(938, 678, '#1e293b'));
+        addWire(wires, 'gnd', gndD, 3.5, 'GND (Спільна земля)', 'Спільна земля всіх плат і модулів.', gndExtras);
+
+        // Route LoRa + I2S signals dynamically & cleanly!
+        function routeToE22(net, mcuPinName, e22PinName, laneIdx, title, detail) {
+          const mp = mcuPins[mcuPinName];
+          const ep = e22Pins[e22PinName];
+          let d = '';
+          if (mp.side === 'L' && ep.side === 'L') {
+            // Route under MCU through bottom bus
+            const lx = 442 - laneIdx * 15;
+            const by = 602 + laneIdx * 14;
+            const rx = 850 + laneIdx * 14;
+            d = `M ${mp.x} ${mp.y} H ${lx} V ${by} H ${rx} V ${ep.y} H ${ep.x}`;
+          } else if (mp.side === 'L' && ep.side === 'R') {
+            // Route via top or bottom around to right
+            if (laneIdx === 4) { // TXEN top route
+              d = `M ${mp.x} ${mp.y} H 442 V 92 H 1272 V ${ep.y} H ${ep.x}`;
+            } else {
+              const lx = (cfg.board === 's3_devkit' ? 498 : 442) - laneIdx * 12;
+              const by = (cfg.board === 's3_devkit' ? 608 : 570) + laneIdx * 13;
+              const rx = 1206 + laneIdx * 10;
+              d = `M ${mp.x} ${mp.y} H ${lx} V ${by} H ${rx} V ${ep.y} H ${ep.x}`;
+            }
+          } else if (mp.side === 'R' && ep.side === 'L') {
+            if (e22PinName === 'TXEN') {
+              d = `M ${mp.x} ${mp.y} H 750 V 92 H 892 V ${ep.y} H ${ep.x}`;
+            } else if (e22PinName === 'RXEN') {
+              d = `M ${mp.x} ${mp.y} H 868 V ${ep.y} H ${ep.x}`;
+            } else {
+              const mx = 750 + laneIdx * 14;
+              const by = 526 + laneIdx * 14;
+              const ex = 890 + laneIdx * 12;
+              d = `M ${mp.x} ${mp.y} H ${mx} V ${by} H ${ex} V ${ep.y} H ${ep.x}`;
+            }
+          } else { // R -> R
+            if (e22PinName === 'TXEN') {
+              d = `M ${mp.x} ${mp.y} H 752 V 92 H 1276 V ${ep.y} H ${ep.x}`;
+            } else {
+              const mx = 796 + laneIdx * 14;
+              const by = 514 + laneIdx * 14;
+              const ex = 1216 + laneIdx * 13;
+              d = `M ${mp.x} ${mp.y} H ${mx} V ${by} H ${ex} V ${ep.y} H ${ep.x}`;
+            }
+          }
+          addWire(wires, net, d, 3.3, title, detail);
+        }
+
+        routeToE22('lora_nss',  cfg.pins.nss,  'NSS',  0, `LoRa NSS: GPIO ${cfg.pins.nss}`,  'SPI2 Chip Select');
+        routeToE22('lora_sck',  cfg.pins.sck,  'SCK',  1, `LoRa SCK: GPIO ${cfg.pins.sck}`,  'SPI2 Clock');
+        routeToE22('lora_mosi', cfg.pins.mosi, 'MOSI', 2, `LoRa MOSI: GPIO ${cfg.pins.mosi}`,'SPI2 MOSI');
+        routeToE22('lora_miso', cfg.pins.miso, 'MISO', 3, `LoRa MISO: GPIO ${cfg.pins.miso}`,'SPI2 MISO');
+        routeToE22('lora_txen', cfg.pins.txen, 'TXEN', 4, `LoRa TXEN: GPIO ${cfg.pins.txen}`,'ВЧ-перемикач TX');
+        routeToE22('lora_nrst', cfg.pins.nrst, 'NRST', 5, `LoRa NRST: GPIO ${cfg.pins.nrst}`,'Скидання SX1262');
+        routeToE22('lora_busy', cfg.pins.busy, 'BUSY', 6, `LoRa BUSY: GPIO ${cfg.pins.busy}`,'Статус SX1262');
+        routeToE22('lora_dio1', cfg.pins.dio1, 'DIO1', 7, `LoRa DIO1: GPIO ${cfg.pins.dio1}`,'IRQ переривання');
+        routeToE22('lora_rxen', cfg.pins.rxen, 'RXEN', 8, `LoRa RXEN: GPIO ${cfg.pins.rxen}`,'ВЧ-перемикач RX');
+
+        // Route I2S if sensor
+        if (cfg.hasMic) {
+          const ps = mcuPins[cfg.pins.i2s_sck];
+          const pw = mcuPins[cfg.pins.i2s_ws];
+          const pd = mcuPins[cfg.pins.i2s_sd];
+          if (ps.side === 'R') {
+            addWire(wires, 'i2s_sck', `M ${ps.x} ${ps.y} H 746 V 700 H 955`, 3.6, `I2S SCK: GPIO ${cfg.pins.i2s_sck}`, 'INMP441 SCK');
+            addWire(wires, 'i2s_ws',  `M ${pw.x} ${pw.y} H 730 V 730 H 955`, 3.6, `I2S WS: GPIO ${cfg.pins.i2s_ws}`,  'INMP441 WS');
+            addWire(wires, 'i2s_sd',  `M ${pd.x} ${pd.y} H 714 V 760 H 955`, 3.6, `I2S SD: GPIO ${cfg.pins.i2s_sd}`,  'INMP441 SD');
+          } else {
+            addWire(wires, 'i2s_sck', `M ${ps.x} ${ps.y} H 458 V 700 H 955`, 3.6, `I2S SCK: GPIO ${cfg.pins.i2s_sck}`, 'INMP441 SCK');
+            addWire(wires, 'i2s_ws',  `M ${pw.x} ${pw.y} H 424 V 730 H 955`, 3.6, `I2S WS: GPIO ${cfg.pins.i2s_ws}`,  'INMP441 WS');
+            addWire(wires, 'i2s_sd',  `M ${pd.x} ${pd.y} H 441 V 760 H 955`, 3.6, `I2S SD: GPIO ${cfg.pins.i2s_sd}`,  'INMP441 SD');
+          }
+        }
+
+        // -----------------------------------------------------------
+        // DRAW PHYSICAL COMPONENTS
+        // -----------------------------------------------------------
+
+        // Power Block (left)
+        if (!isUsbOnly) {
+          const pwrBlock = el('g', { transform: 'translate(22, 78)' });
+          pwrBlock.innerHTML = `
+            <rect x="0" y="3" width="118" height="176" rx="10" fill="#0f172a" opacity="0.14"/>
+            <rect x="0" y="0" width="118" height="176" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8"/>
+            <rect x="10" y="12" width="98" height="44" rx="6" fill="#1e40af"/>
+            <text x="59" y="31" font-size="12" font-weight="800" fill="#ffffff" text-anchor="middle">Li-Ion 1sNp</text>
+            <text x="59" y="47" font-size="11" fill="#bfdbfe" text-anchor="middle">3.0 – 4.2 В</text>
+
+            <rect x="10" y="64" width="98" height="42" rx="6" fill="url(#bms-blue)"/>
+            <text x="59" y="82" font-size="11.5" font-weight="800" fill="#ffffff" text-anchor="middle">BMS 1S 3A</text>
+            <text x="59" y="98" font-size="10.5" fill="#dbeafe" text-anchor="middle">B+/B- → P+/P-</text>
+
+            <rect x="10" y="114" width="98" height="50" rx="6" fill="#0f766e"/>
+            <text x="59" y="132" font-size="11.5" font-weight="800" fill="#ffffff" text-anchor="middle">IP2312 USB-C</text>
+            <text x="59" y="148" font-size="10.5" fill="#ccfbf1" text-anchor="middle">Зарядка 4.20В</text>
+
+            <circle cx="118" cy="42" r="6" fill="#dfb86d" stroke="#78350f"/><circle cx="118" cy="42" r="2.6" fill="#dc2626"/>
+            <text x="111" y="46" font-size="11" font-weight="800" fill="#dc2626" text-anchor="end">P+</text>
+            <circle cx="118" cy="90" r="6" fill="#dfb86d" stroke="#78350f"/><circle cx="118" cy="90" r="2.6" fill="#1e293b"/>
+            <text x="111" y="94" font-size="11" font-weight="800" fill="#1e293b" text-anchor="end">P-</text>
+          `;
+          svg.appendChild(pwrBlock);
+
+          if (hasTps5v) {
+            const t5 = el('g', { transform: 'translate(44, 286)' });
+            t5.innerHTML = `
+              <rect x="0" y="3" width="196" height="144" rx="8" fill="#0f172a" opacity="0.16"/>
+              <rect x="0" y="0" width="196" height="144" rx="8" fill="url(#tps-green)" stroke="#064e3b" stroke-width="1.8"/>
+              <rect x="16" y="34" width="38" height="36" rx="4" fill="#334155" stroke="#94a3b8"/>
+              <text x="35" y="56" font-size="11" font-weight="700" fill="#e2e8f0" text-anchor="middle">2.2uH</text>
+              <text x="14" y="22" font-size="14" font-weight="800" fill="#ffffff">TPS63020 → 5.0В</text>
+              <text x="14" y="94" font-size="12" font-weight="600" fill="#bbf7d0">Buck-Boost 1.8–5.5В</text>
+              <text x="14" y="112" font-size="12" font-weight="600" fill="#fef08a">Живить E22-900M30S</text>
+              <circle cx="196" cy="24" r="6" fill="#dfb86d" stroke="#78350f"/><text x="184" y="28" font-size="12" font-weight="800" fill="#fecaca" text-anchor="end">VIN</text>
+              <circle cx="196" cy="50" r="6" fill="#dfb86d" stroke="#78350f"/><text x="184" y="54" font-size="12" font-weight="800" fill="#e2e8f0" text-anchor="end">GND</text>
+              <circle cx="196" cy="76" r="6" fill="#dfb86d" stroke="#78350f"/><text x="184" y="80" font-size="12" font-weight="700" fill="#cbd5e1" text-anchor="end">EN*</text>
+              <circle cx="196" cy="102" r="6" fill="#dfb86d" stroke="#78350f"/><text x="184" y="106" font-size="12" font-weight="700" fill="#cbd5e1" text-anchor="end">PS*</text>
+              <circle cx="196" cy="128" r="6" fill="#dfb86d" stroke="#78350f"/><text x="184" y="132" font-size="12" font-weight="800" fill="#fef08a" text-anchor="end">VOUT</text>
+            `;
+            svg.appendChild(t5);
+          }
+
+          if (hasTps3v3) {
+            const t3 = el('g', { transform: 'translate(44, 480)' });
+            t3.innerHTML = `
+              <rect x="0" y="3" width="196" height="144" rx="8" fill="#0f172a" opacity="0.16"/>
+              <rect x="0" y="0" width="196" height="144" rx="8" fill="url(#tps-green)" stroke="#064e3b" stroke-width="1.8"/>
+              <rect x="16" y="34" width="38" height="36" rx="4" fill="#334155" stroke="#94a3b8"/>
+              <text x="35" y="56" font-size="11" font-weight="700" fill="#e2e8f0" text-anchor="middle">2.2uH</text>
+              <text x="14" y="22" font-size="14" font-weight="800" fill="#ffffff">TPS63020 → 3.3В</text>
+              <text x="14" y="94" font-size="12" font-weight="600" fill="#bbf7d0">Buck-Boost (ККД ~94%)</text>
+              <text x="14" y="112" font-size="12" font-weight="600" fill="#fde68a">ESP32 3V3 ${cfg.radio === 'm22s' ? '+ M22S' : '+ INMP441'}</text>
+              <circle cx="196" cy="24" r="6" fill="#dfb86d" stroke="#78350f"/><text x="184" y="28" font-size="12" font-weight="800" fill="#fecaca" text-anchor="end">VIN</text>
+              <circle cx="196" cy="50" r="6" fill="#dfb86d" stroke="#78350f"/><text x="184" y="54" font-size="12" font-weight="800" fill="#e2e8f0" text-anchor="end">GND</text>
+              <circle cx="196" cy="76" r="6" fill="#dfb86d" stroke="#78350f"/><text x="184" y="80" font-size="12" font-weight="700" fill="#cbd5e1" text-anchor="end">EN*</text>
+              <circle cx="196" cy="102" r="6" fill="#dfb86d" stroke="#78350f"/><text x="184" y="106" font-size="12" font-weight="700" fill="#cbd5e1" text-anchor="end">PS*</text>
+              <circle cx="196" cy="128" r="6" fill="#dfb86d" stroke="#78350f"/><text x="184" y="132" font-size="12" font-weight="800" fill="#fef08a" text-anchor="end">VOUT</text>
+            `;
+            svg.appendChild(t3);
+          }
+        } else {
+          // USB 5V Stand Card
+          const usbCard = el('g', { transform: 'translate(44, 240)' });
+          usbCard.innerHTML = `
+            <rect x="0" y="0" width="210" height="120" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.6"/>
+            <text x="105" y="28" font-size="14" font-weight="800" fill="#1e3a8a" text-anchor="middle">Стендове живлення USB</text>
+            <text x="105" y="52" font-size="12" fill="#1e40af" text-anchor="middle">Плата живиться від кабелю USB</text>
+            <text x="105" y="72" font-size="12" fill="#1e40af" text-anchor="middle">Радіо M22S + INMP441 беруть</text>
+            <text x="105" y="92" font-size="12" font-weight="800" fill="#b45309" text-anchor="middle">3.3 В з піна 3V3 плати ESP32</text>
+          `;
+          svg.appendChild(usbCard);
+        }
+
+        // Voltage Divider
+        if (cfg.hasAdc && !isUsbOnly) {
+          const div = el('g', { transform: 'translate(278, 148)' });
+          div.innerHTML = `
+            <rect x="0" y="2" width="130" height="118" rx="8" fill="#0f172a" opacity="0.1"/>
+            <rect x="0" y="0" width="130" height="118" rx="8" fill="#fff1f2" stroke="#fda4af" stroke-width="1.6"/>
+            <text x="65" y="18" font-size="12" font-weight="800" fill="#9f1239" text-anchor="middle">Дільник ADC (2:1)</text>
+            <path d="M 0 27 H 26 V 33" fill="none" stroke="#dc2626" stroke-width="2"/>
+            <rect x="16" y="33" width="20" height="24" rx="3" fill="#fde68a" stroke="#b45309"/>
+            <text x="44" y="49" font-size="12" font-weight="700" fill="#78350f">R1 100к</text>
+            <path d="M 26 57 V 68 H 130" fill="none" stroke="#db2777" stroke-width="2.2"/>
+            <circle cx="26" cy="64" r="3.5" fill="#db2777"/>
+            <path d="M 26 64 V 73" fill="none" stroke="#1e293b" stroke-width="2"/>
+            <rect x="16" y="73" width="20" height="22" rx="3" fill="#fde68a" stroke="#b45309"/>
+            <text x="44" y="88" font-size="12" font-weight="700" fill="#78350f">R2 100к</text>
+            <path d="M 26 95 V 104 H 0" fill="none" stroke="#1e293b" stroke-width="2"/>
+            <path d="M 102 64 V 78 M 94 78 H 110 M 94 84 H 110 M 102 84 V 104 H 26" fill="none" stroke="#64748b" stroke-width="1.8"/>
+            <text x="102" y="100" font-size="11" font-weight="700" fill="#475569" text-anchor="middle">100нФ</text>
+            <circle cx="0" cy="27" r="5" fill="#dfb86d" stroke="#78350f"/>
+            <circle cx="0" cy="92" r="5" fill="#dfb86d" stroke="#78350f"/>
+            <circle cx="130" cy="47" r="5.5" fill="#dfb86d" stroke="#78350f"/>
+          `;
+          svg.appendChild(div);
+        }
+
+        // Draw MCU
+        const mcuG = el('g', { transform: `translate(${mcuBox.x}, ${mcuBox.y})` });
+        mcuG.appendChild(el('rect', { x: 0, y: 4, width: mcuBox.w, height: mcuBox.h, rx: 10, fill: '#0f172a', opacity: 0.22 }));
+        mcuG.appendChild(el('rect', { x: 0, y: 0, width: mcuBox.w, height: mcuBox.h, rx: 10, fill: 'url(#pcb-dark)', stroke: '#0f172a', 'stroke-width': 2 }));
+        const usbCx = mcuBox.w / 2 - 30;
+        mcuG.innerHTML += `
+          <g transform="translate(${usbCx}, -14)">
+            <rect x="0" y="0" width="60" height="28" rx="5" fill="url(#metal-silver)" stroke="#475569" stroke-width="1.4"/>
+            <rect x="8" y="3" width="44" height="7" rx="3" fill="#1e293b"/>
+            <text x="30" y="22" font-size="10" font-weight="800" fill="#334155" text-anchor="middle">USB-C</text>
+          </g>
+        `;
+        const boardLabel = cfg.board === 's3_supermini' ? ['ESP32-S3', 'SuperMini'] : (cfg.board === 'c3_supermini' ? ['ESP32-C3', 'SuperMini'] : ['ESP32-S3', 'DevKitC N16R8']);
+        mcuG.appendChild(el('text', { x: mcuBox.w / 2, y: mcuBox.h - 46, 'font-size': 13, 'font-weight': 800, fill: '#f8fafc', 'text-anchor': 'middle' }, boardLabel[0]));
+        mcuG.appendChild(el('text', { x: mcuBox.w / 2, y: mcuBox.h - 28, 'font-size': 12.5, 'font-weight': 800, fill: '#38bdf8', 'text-anchor': 'middle' }, boardLabel[1]));
+        if (cfg.board !== 's3_devkit') {
+          mcuG.appendChild(el('text', { x: mcuBox.w / 2, y: mcuBox.h - 11, 'font-size': 10.5, 'font-weight': 600, fill: '#94a3b8', 'text-anchor': 'middle' },
+            state.viewSide === 'back' ? '(тильна сторона)' : '(лицьова сторона)'));
+        }
+
+        // Draw MCU pins
+        Object.entries(mcuPins).forEach(([lbl, p]) => {
+          const lx = p.x - mcuBox.x;
+          const ly = p.y - mcuBox.y;
+          const usedNet = Object.entries(cfg.pins).find(([, v]) => v === lbl);
+          let fillCol = '#475569', txtCol = '#94a3b8';
+          if (lbl === '5V') { fillCol = '#ef4444'; txtCol = '#f87171'; }
+          else if (lbl === 'GND') { fillCol = '#1e293b'; txtCol = '#e2e8f0'; }
+          else if (lbl === '3V3') { fillCol = '#f59e0b'; txtCol = '#fbbf24'; }
+          else if (usedNet) { fillCol = '#38bdf8'; txtCol = '#ffffff'; }
+
+          mcuG.appendChild(el('circle', { cx: lx, cy: ly, r: cfg.board === 's3_devkit' ? 4.8 : 6, fill: '#dfb86d', stroke: '#78350f' }));
+          mcuG.appendChild(el('circle', { cx: lx, cy: ly, r: 2.3, fill: fillCol }));
+          mcuG.appendChild(el('text', {
+            x: p.side === 'L' ? lx + 11 : lx - 11, y: ly + 4,
+            'font-family': 'ui-monospace,Consolas,monospace', 'font-size': cfg.board === 's3_devkit' ? 11 : 12,
+            'font-weight': usedNet || lbl === '5V' || lbl === 'GND' || lbl === '3V3' ? 800 : 500,
+            'text-anchor': p.side === 'L' ? 'start' : 'end', fill: txtCol
+          }, lbl));
+        });
+        svg.appendChild(mcuG);
+
+        // Draw E22-900M30S or E22-900M22S
+        const e22 = el('g', { transform: 'translate(965, 105)' });
+        e22.appendChild(el('rect', { x: 0, y: 4, width: 210, height: 365, rx: 6, fill: '#0f172a', opacity: 0.18 }));
+        e22.appendChild(el('rect', { x: 0, y: 0, width: 210, height: 365, rx: 6, fill: 'url(#pcb-green)', stroke: '#064e3b', 'stroke-width': 1.8 }));
+        const radioTag = cfg.radio === 'm30s' ? 'E22-900M30S (5В)' : 'E22-900M22S (3.3В!)';
+        if (e22Side === 'back') {
+          e22.innerHTML += `
+            <text x="105" y="28" font-size="14" font-weight="800" fill="#ffffff" text-anchor="middle">${cfg.radio === 'm30s' ? '10107 V1.0' : '10078 V2.0'}</text>
+            <text x="105" y="114" font-size="12" font-weight="800" fill="${cfg.radio === 'm30s' ? '#fef08a' : '#7dd3fc'}" text-anchor="middle">${radioTag}</text>
+            <text x="105" y="132" font-size="11" fill="#d1fae5" text-anchor="middle">(тильна сторона)</text>
+          `;
+        } else {
+          e22.innerHTML += `
+            <rect x="91" y="18" width="28" height="24" rx="4" fill="#e2e8f0" stroke="#475569"/>
+            <circle cx="105" cy="30" r="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+            <circle cx="105" cy="30" r="3.5" fill="#d97706"/>
+            <text x="105" y="55" font-size="11" font-weight="700" fill="#fef08a" text-anchor="middle">IPEX (U.FL)</text>
+            <rect x="58" y="88" width="94" height="206" rx="6" fill="url(#shield-gold)" stroke="#92400e" stroke-width="1.6"/>
+            <text x="105" y="168" font-size="15" font-weight="800" fill="#451a03" text-anchor="middle">EBYTE</text>
+            <text x="105" y="190" font-size="12" font-weight="800" fill="#451a03" text-anchor="middle">${cfg.radio === 'm30s' ? 'E22-900M30S' : 'E22-900M22S'}</text>
+            <text x="105" y="210" font-size="11" font-weight="700" fill="#78350f" text-anchor="middle">${cfg.radio === 'm30s' ? '5.0В · 1W PA' : 'Тільки 3.3В!'}</text>
+          `;
+        }
+        function drawE22Pad(x, y, lbl, align) {
+          const disp = (lbl === 'VCC1' || lbl === 'VCC2') ? 'VCC' : lbl;
+          const col = lbl === 'VCC1' || lbl === 'VCC2' ? (cfg.radio === 'm30s' ? '#fca5a5' : '#fde047') : '#ffffff';
+          e22.appendChild(el('rect', { x: x - 6, y: y - 4, width: 12, height: 8, rx: 1.5, fill: '#e7c482', stroke: '#78350f' }));
+          e22.appendChild(el('text', {
+            x: align === 'L' ? 12 : 198, y: y + 4,
+            'font-family': 'ui-monospace,Consolas,monospace', 'font-size': 12, 'font-weight': 800,
+            'text-anchor': align === 'L' ? 'start' : 'end', fill: col
+          }, disp));
+        }
+        e22LeftTop.forEach((l, i)     => drawE22Pad(0,   31 + i * 26, l, 'L'));
+        e22RightTop.forEach((l, i)    => drawE22Pad(210, 31 + i * 26, l, 'R'));
+        e22LeftBottom.forEach((l, i)  => drawE22Pad(0,   143 + i * 26, l, 'L'));
+        e22RightBottom.forEach((l, i) => drawE22Pad(210, 143 + i * 26, l, 'R'));
+        svg.appendChild(e22);
+
+        // Coax + Antenna
+        const antPin = e22Pins.ANT;
+        const antX = 1272, antY = 44;
+        if (antPin.side === 'L') {
+          svg.appendChild(el('path', { d: `M ${antPin.x} ${antPin.y} H 926 C 905 ${antPin.y}, 905 38, 1080 38 C 1190 38, 1245 60, ${antX} 94`, fill: 'none', stroke: '#1e293b', 'stroke-width': 4 }));
+        } else {
+          svg.appendChild(el('path', { d: `M ${antPin.x} ${antPin.y} C 1225 ${antPin.y}, 1255 115, ${antX} 94`, fill: 'none', stroke: '#1e293b', 'stroke-width': 4 }));
+        }
+        const ant = el('g', { transform: `translate(${antX - 9}, ${antY})` });
+        ant.innerHTML = `
+          <rect x="0" y="42" width="18" height="22" rx="3" fill="url(#shield-gold)" stroke="#92400e"/>
+          <rect x="-3" y="30" width="24" height="14" rx="3" fill="#334155" stroke="#0f172a"/>
+          <rect x="1" y="-26" width="16" height="58" rx="7" fill="url(#antenna-dark)" stroke="#0f172a" stroke-width="1.5"/>
+          <text x="9" y="82" font-size="12" font-weight="800" fill="#dc2626" text-anchor="middle">868 МГц</text>
+        `;
+        svg.appendChild(ant);
+
+        // Decoupling callout
+        const capX = vcc1.side === 'R' ? 1244 : 806;
+        const cap = el('g', { transform: `translate(${capX}, 354)` });
+        cap.innerHTML = `
+          <rect x="0" y="0" width="88" height="72" rx="6" fill="#fff7ed" stroke="#fb923c" stroke-width="1.3"/>
+          <text x="44" y="16" font-size="11" font-weight="800" fill="#9a3412" text-anchor="middle">Фільтр VCC</text>
+          <text x="44" y="33" font-size="11.5" font-weight="700" fill="#c2410c" text-anchor="middle">470 мкФ</text>
+          <text x="44" y="48" font-size="11" font-weight="700" fill="#c2410c" text-anchor="middle">+ 100 нФ</text>
+          <text x="44" y="64" font-size="10.5" fill="#7c2d12" text-anchor="middle">VCC ↔ GND</text>
+        `;
+        svg.appendChild(cap);
+
+        // INMP441 (if sensor) or "No Mic" badge
+        if (cfg.hasMic) {
+          const mic = el('g', { transform: 'translate(955, 675)' });
+          mic.innerHTML = `
+            <rect x="0" y="3" width="185" height="200" rx="12" fill="#0f172a" opacity="0.18"/>
+            <rect x="0" y="0" width="185" height="200" rx="12" fill="url(#pcb-purple)" stroke="#3b0764" stroke-width="1.8"/>
+            <rect x="92" y="62" width="66" height="74" rx="8" fill="url(#metal-silver)" stroke="#475569" stroke-width="1.5"/>
+            <circle cx="125" cy="99" r="9" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+            <circle cx="125" cy="99" r="4" fill="#020617"/>
+            <text x="125" y="44" font-size="15" font-weight="800" fill="#ffffff" text-anchor="middle">INMP441</text>
+            <text x="125" y="156" font-size="12" font-weight="700" fill="#e9d5ff" text-anchor="middle">I2S MEMS</text>
+            <text x="125" y="173" font-size="11" font-weight="700" fill="#fde047" text-anchor="middle">Тільки 3.3 В!</text>
+            <g font-family="ui-monospace,Consolas,monospace" font-size="12.5" font-weight="700">
+              <circle cx="0" cy="25" r="6" fill="#dfb86d" stroke="#78350f"/><text x="14" y="29" fill="#93c5fd">SCK</text>
+              <circle cx="0" cy="55" r="6" fill="#dfb86d" stroke="#78350f"/><text x="14" y="59" fill="#86efac">WS</text>
+              <circle cx="0" cy="85" r="6" fill="#dfb86d" stroke="#78350f"/><text x="14" y="89" fill="#d8b4fe">SD</text>
+              <circle cx="0" cy="115" r="6" fill="#dfb86d" stroke="#78350f"/><text x="14" y="119" fill="#e2e8f0">L/R</text>
+              <circle cx="0" cy="145" r="6" fill="#dfb86d" stroke="#78350f"/><text x="14" y="149" fill="#e2e8f0">GND</text>
+              <circle cx="0" cy="175" r="6" fill="#dfb86d" stroke="#78350f"/><text x="14" y="179" fill="#fde047">VDD</text>
+            </g>
+          `;
+          svg.appendChild(mic);
+        } else {
+          const nomic = el('g', { transform: 'translate(955, 720)' });
+          nomic.innerHTML = `
+            <rect x="0" y="0" width="230" height="86" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="6 4"/>
+            <text x="115" y="34" font-size="13" font-weight="800" fill="#334155" text-anchor="middle">Мікрофон INMP441 не потрібен</text>
+            <text x="115" y="56" font-size="11.5" fill="#64748b" text-anchor="middle">${state.tab === 'gateway' ? 'Шлюз лише приймає LoRa та шле в Wi-Fi' : 'Ретранслятор лише пересилає пакети + батарея'}</text>
+          `;
+          svg.appendChild(nomic);
+        }
+
+        // Bottom Safety Banner
+        const foot = el('g');
+        foot.innerHTML = `
+          <rect x="24" y="936" width="1312" height="28" rx="6" fill="#fee2e2" stroke="#fca5a5"/>
+          <text x="680" y="955" font-size="13" font-weight="800" fill="#991b1b" text-anchor="middle">
+            ОБОВ'ЯЗКОВО: 1) Не вмикайте LoRa без антени!  2) На M22S та INMP441 подавати ТІЛЬКИ 3.3 В (не 5 В)!  3) При прошивці USB вимикайте SW!
+          </text>
+        `;
+        svg.appendChild(foot);
+
+        applyHighlight();
+      }
+
+      function applyHighlight() {
+        const wireGroups = Array.from(svg.querySelectorAll('.wire-group'));
+        const pinRows = Array.from(document.querySelectorAll('.pin-row[data-net]'));
+        const netTitle = document.getElementById('net-title');
+        const netDetail = document.getElementById('net-detail');
+        const netSwatch = document.getElementById('net-swatch');
+
+        if (!state.activeNet) {
+          wireGroups.forEach(g => g.classList.remove('dimmed', 'highlighted'));
+          pinRows.forEach(r => r.classList.remove('active-row'));
+          netTitle.textContent = 'Натисніть на провід або рядок таблиці';
+          netDetail.textContent = 'щоб підсвітити з\'єднання';
+          netSwatch.style.backgroundColor = '#0ea5e9';
+          return;
+        }
+        const match = wireGroups.find(g => g.dataset.net === state.activeNet);
+        netTitle.textContent = (match && match.dataset.title) || state.activeNet;
+        netDetail.textContent = (match && match.dataset.detail) || '';
+        netSwatch.style.backgroundColor = NET_COLORS[state.activeNet] || '#0ea5e9';
+
+        wireGroups.forEach(g => {
+          g.classList.toggle('highlighted', g.dataset.net === state.activeNet);
+          g.classList.toggle('dimmed', g.dataset.net !== state.activeNet);
+        });
+        pinRows.forEach(r => r.classList.toggle('active-row', r.dataset.net === state.activeNet));
+      }
+
+      function selectNet(net) {
+        state.activeNet = (!net || state.activeNet === net) ? null : net;
+        applyHighlight();
+      }
+
+      const HASH_TO_TAB = {
+        sensor: 'sensor_prod',
+        relay: 'relay_prod',
+        gateway: 'gateway',
+        dev: 'sensor_dev',
+        power: 'power_subsystem'
+      };
+      const TAB_TO_HASH = {
+        sensor_prod: 'sensor',
+        relay_prod: 'relay',
+        gateway: 'gateway',
+        sensor_dev: 'dev',
+        power_subsystem: 'power'
+      };
+
+      function activateTab(tab, updateUrl = true) {
+        state.tab = tab;
+        state.activeNet = null;
+        if (state.tab === 'power_subsystem') {
+          state.powerMode = 'std_bat';
+        } else {
+          const radio = getCurrentRadio();
+          state.powerMode = (radio === 'm30s') ? 'dual' : 'single3v3';
+        }
+        if (updateUrl && TAB_TO_HASH[tab]) {
+          history.replaceState(null, '', '#' + TAB_TO_HASH[tab]);
+        }
+        renderControls();
+        renderSchematic();
+      }
+
+      // Event bindings
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => activateTab(btn.dataset.tab, true));
+      });
+
+      window.addEventListener('hashchange', () => {
+        const key = (window.location.hash || '').replace(/^#/, '').toLowerCase();
+        if (HASH_TO_TAB[key] && HASH_TO_TAB[key] !== state.tab) {
+          activateTab(HASH_TO_TAB[key], false);
+        }
+      });
+
+      document.getElementById('btn-view-back').addEventListener('click', () => { state.viewSide = 'back'; renderControls(); renderSchematic(); });
+      document.getElementById('btn-view-top').addEventListener('click',  () => { state.viewSide = 'top';  renderControls(); renderSchematic(); });
+
+      document.getElementById('btn-radio-m30s').addEventListener('click', () => {
+        state.radioByTab[state.tab] = 'm30s';
+        state.powerMode = 'dual';
+        state.activeNet = null;
+        renderControls();
+        renderSchematic();
+      });
+      document.getElementById('btn-radio-m22s').addEventListener('click', () => {
+        state.radioByTab[state.tab] = 'm22s';
+        state.powerMode = 'single3v3';
+        state.activeNet = null;
+        renderControls();
+        renderSchematic();
+      });
+
+      document.getElementById('btn-pwr-opt1').addEventListener('click', (e) => {
+        state.powerMode = e.currentTarget.dataset.pwr;
+        renderControls();
+        renderSchematic();
+      });
+      document.getElementById('btn-pwr-opt2').addEventListener('click', (e) => {
+        state.powerMode = e.currentTarget.dataset.pwr;
+        renderControls();
+        renderSchematic();
+      });
+
+      svg.addEventListener('click', () => selectNet(null));
+      document.getElementById('btn-reset').addEventListener('click', () => selectNet(null));
+
+      const initialHash = (window.location.hash || '').replace(/^#/, '').toLowerCase();
+      if (HASH_TO_TAB[initialHash]) {
+        activateTab(HASH_TO_TAB[initialHash], false);
+      } else {
+        renderControls();
+        renderSchematic();
+      }
+    })();
+  </script>
+</body>
+</html>

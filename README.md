@@ -9,7 +9,7 @@
 
 Heimdall допомагає дізнатися, **який звук почув датчик і де стоїть цей датчик**. Маленький мікрофон слухає довкілля. Якщо модель упізнає, наприклад, звук дрона, двигуна або голос, датчик передає коротке повідомлення, а комп’ютер підсвічує датчик на карті. Модель працює на самому датчику без інтернету, і запис звуку радіоканалом не передається. Позначка на карті показує місце датчика; джерело звуку система не локалізує.
 
-[Як це працює](#як-це-працює) · [Репозиторії](#репозиторії) · [Зібрати і запустити](#зібрати-і-запустити) · [Технічна архітектура](docs/ARCHITECTURE.md) · [Презентація (PDF)](Heimdall_Presentation.pdf)
+[Як це працює](#як-це-працює) · [Репозиторії](#репозиторії) · [Зібрати і запустити](#зібрати-і-запустити) · [Схеми підключення](https://sokolovskiy.github.io/Heimdall/) · [Технічна архітектура](docs/ARCHITECTURE.md) · [Презентація (PDF)](Heimdall_Presentation.pdf)
 
 ## Як це працює
 
@@ -50,12 +50,12 @@ Heimdall допомагає дізнатися, **який звук почув �
 | Частина системи | Що робить | З чого почати |
 | --- | --- | --- |
 | 🎓 [**HeimdallStudio**](https://github.com/Sokolovskiy/HeimdallStudio) | Навчає модель на ПК і готує її для датчика. | [Збірка Studio для Windows](https://github.com/Sokolovskiy/HeimdallStudio/blob/main/scripts/build_exe.ps1) створює `YamnetEdgeStudio.exe`. |
-| 📡 [**HeimdallFirmware**](https://github.com/Sokolovskiy/HeimdallFirmware) | Прошивка сенсора ESP32-S3, ретранслятора ESP32-S3 або ESP32-C3 і шлюзу ESP32-C3. | [Розпіновка, збірка й майстер прошивки](https://github.com/Sokolovskiy/HeimdallFirmware#readme). |
+| 📡 [**HeimdallFirmware**](https://github.com/Sokolovskiy/HeimdallFirmware) | Прошивка сенсора ESP32-S3, ретранслятора ESP32-S3 або ESP32-C3 і шлюзу ESP32-C3. | [Збірка й майстер прошивки](https://github.com/Sokolovskiy/HeimdallFirmware#readme) · [Схеми та розпіновка](https://sokolovskiy.github.io/Heimdall/) |
 | 🗺️ [**HeimdallHub**](https://github.com/Sokolovskiy/HeimdallHub) | Сервер і настільна карта `HeimdallRadar.exe`. | [Збірка та запуск радара](https://github.com/Sokolovskiy/HeimdallHub#readme). |
 
 ## Зібрати і запустити
 
-Для базового комплекту потрібні ПК з Windows, датчик звуку, базовий шлюз (за потреби — ретранслятори), антени 868 МГц і USB-кабель для прошивання. Перелік плат, схеми підключення та вимоги до середовища збірки описано в [HeimdallFirmware](https://github.com/Sokolovskiy/HeimdallFirmware#апаратна-конфігурація), а інструкції для настільних програм — у [HeimdallStudio](https://github.com/Sokolovskiy/HeimdallStudio#readme) та [HeimdallHub](https://github.com/Sokolovskiy/HeimdallHub#readme).
+Для базового комплекту потрібні ПК з Windows, датчик звуку, базовий шлюз (за потреби — ретранслятори), антени 868 МГц і USB-кабель для прошивання. [Інтерактивні схеми підключення та розпіновка](https://sokolovskiy.github.io/Heimdall/) винесені на GitHub Pages, вимоги до середовища збірки описано в [HeimdallFirmware](https://github.com/Sokolovskiy/HeimdallFirmware#readme), а інструкції для настільних програм — у [HeimdallStudio](https://github.com/Sokolovskiy/HeimdallStudio#readme) та [HeimdallHub](https://github.com/Sokolovskiy/HeimdallHub#readme).
 
 ### 1. Навчіть модель
 
@@ -70,7 +70,14 @@ Heimdall допомагає дізнатися, **який звук почув �
 
 ### 2. Прошийте вузли
 
-Детальний опис монтажу, вимог до живлення, підготовки ESP-IDF 5.5+ та ручної збірки знаходиться в репозиторії [HeimdallFirmware](https://github.com/Sokolovskiy/HeimdallFirmware#збірка-та-прошивка-у-windows) ([таблиці розпіновки](https://github.com/Sokolovskiy/HeimdallFirmware#апаратна-конфігурація) · [схема сенсора](https://github.com/Sokolovskiy/HeimdallFirmware/blob/main/docs/wiring/wiring-sensor.svg) · [схема шлюзу](https://github.com/Sokolovskiy/HeimdallFirmware/blob/main/docs/wiring/wiring-gateway.svg)).
+Детальний опис вимог до живлення, підготовки ESP-IDF 5.5+ та ручної збірки знаходиться в репозиторії [HeimdallFirmware](https://github.com/Sokolovskiy/HeimdallFirmware#збірка-та-прошивка-у-windows), а всі інтерактивні монтажні схеми й попінові таблиці доступні на GitHub Pages:
+
+- **[Інтерактивні схеми підключення Heimdall](https://sokolovskiy.github.io/Heimdall/)**:
+  - [Сенсор (ESP32-S3 SuperMini + E22-900M30S / M22S + INMP441)](https://sokolovskiy.github.io/Heimdall/#sensor)
+  - [Mesh-ретранслятор (ESP32-C3 SuperMini + E22-900M30S / M22S)](https://sokolovskiy.github.io/Heimdall/#relay)
+  - [Базовий шлюз (ESP32-C3 SuperMini + E22-900M22S)](https://sokolovskiy.github.io/Heimdall/#gateway)
+  - [Dev-сенсор (ESP32-S3 DevKitC N16R8 + E22-900M22S / M30S + INMP441)](https://sokolovskiy.github.io/Heimdall/#dev)
+  - [Підсистема живлення (1sNp + BMS 1S 3A + IP2312 + TPS63020)](https://sokolovskiy.github.io/Heimdall/#power)
 
 Якщо в кроці 1 ви експортували власну модель, перед прошиванням сенсора синхронізуйте її з кореня `HeimdallFirmware`:
 
@@ -110,4 +117,4 @@ Heimdall допомагає дізнатися, **який звук почув �
 
 Перезапустіть датчик і дочекайтеся службового повідомлення `HEARTBEAT` у журналі. Виберіть датчик, задайте його координати, а тоді відтворіть поруч знайомий моделі звук. Подія `DETECTED` має з’явитися в журналі й підсвітити датчик на карті.
 
-[Технічна архітектура](docs/ARCHITECTURE.md) · [Презентація (PDF)](Heimdall_Presentation.pdf)
+[Схеми підключення (GitHub Pages)](https://sokolovskiy.github.io/Heimdall/) · [Технічна архітектура](docs/ARCHITECTURE.md) · [Презентація (PDF)](Heimdall_Presentation.pdf)
